@@ -18,6 +18,10 @@ const DEFAULT_BIO = [
   'Kee Gallery takes its name from Michael’s middle name, given in honor of a grandfather who came to the United States from China in the early 1970s.',
 ]
 
+const CASSIE_BIO = [
+  'Cassie Cardwell has been a full-time photographer for more than ten years. The work is candid and unposed, made to hold the connection, warmth and emotion between people. Most of it documents families, a snapshot of their lives’ most cherished moments.',
+]
+
 export default async function AboutPage() {
   const settings = await client.fetch(siteSettingsQuery)
 
@@ -37,6 +41,14 @@ export default async function AboutPage() {
           ) : (
             DEFAULT_BIO.map((para) => <p key={para.slice(0, 24)}>{para}</p>)
           )}
+        </div>
+        <div className="bio" style={{ marginTop: '3.5rem', paddingTop: '2.5rem', borderTop: '1px solid var(--rule)' }}>
+          <h2 style={{ fontSize: '1.9rem', fontWeight: 400, fontStyle: 'italic', marginBottom: '1.25rem' }}>Cassie Cardwell</h2>
+          {CASSIE_BIO.map((para) => <p key={para.slice(0, 24)}>{para}</p>)}
+          <p>
+            Cassie and Michael&rsquo;s wedding and family portrait work can be found at{' '}
+            <a href="https://www.thewarmtharoundyou.com" target="_blank" rel="noopener noreferrer">The Warmth Around You</a>.
+          </p>
         </div>
         {settings?.email && (
           <p className="contact-line">
