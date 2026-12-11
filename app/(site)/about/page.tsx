@@ -11,6 +11,13 @@ export const metadata: Metadata = {
   description: 'About Michael Cardwell, photographer, Memphis.',
 }
 
+// Used until a bio is written in Studio (Homepage & About).
+const DEFAULT_BIO = [
+  'Michael Cardwell has been making photographs for twenty years, most of them in and around Memphis. The work moves between two kinds of patience: the stillness a landscape asks for, and the trust a portrait needs. Michael shoots on film and digital, depending on the light.',
+  '“I make photographs the way some people write letters,” Michael says, “to say something true about a place or a person before the moment disappears.”',
+  'Kee Gallery takes its name from Michael’s middle name, given in honor of a grandfather who came to the United States from China in the early 1970s.',
+]
+
 export default async function AboutPage() {
   const settings = await client.fetch(siteSettingsQuery)
 
@@ -28,7 +35,7 @@ export default async function AboutPage() {
           {settings?.bio?.length ? (
             <PortableText value={settings.bio} />
           ) : (
-            <p style={{ color: 'var(--faint)', fontStyle: 'italic' }}>A few words about Michael are coming soon.</p>
+            DEFAULT_BIO.map((para) => <p key={para.slice(0, 24)}>{para}</p>)
           )}
         </div>
         {settings?.email && (
