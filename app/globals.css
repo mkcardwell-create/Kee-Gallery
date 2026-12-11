@@ -1,15 +1,15 @@
 @import "tailwindcss";
 
-/* Kee Gallery: darkroom analog palette */
+/* Kee Gallery: white gallery palette */
 :root {
-  --parchment: #e8e3d5;
-  --paper: #f0ebe0;
-  --ink: #111108;
-  --dark: #1c1c14;
-  --muted: #7a7a68;
-  --faint: #9a9a88;
+  --parchment: #ffffff;
+  --paper: #ffffff;
+  --ink: #111111;
+  --dark: #f2f2f0;
+  --muted: #6b6b6b;
+  --faint: #9a9a9a;
   --moss: #4e6038;
-  --rule: rgba(17, 17, 8, 0.13);
+  --rule: rgba(17, 17, 17, 0.09);
 }
 
 .site {
@@ -59,16 +59,16 @@
 .site-nav a:hover { color: var(--ink); }
 
 /* Footer */
-.site-footer { background: var(--ink); color: rgba(232, 227, 213, 0.55); padding: 3rem; }
-.site-footer .brand { color: var(--parchment); }
+.site-footer { background: #ffffff; color: var(--muted); padding: 3rem; border-top: 1px solid var(--rule); }
+.site-footer .brand { color: var(--ink); }
 .footer-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 2.5rem; }
 .footer-links a { display: block; font-style: italic; text-decoration: none; margin-bottom: 0.5rem; }
-.footer-links a:hover { color: var(--parchment); }
+.footer-links a:hover { color: var(--ink); }
 .footer-base {
   display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
   margin-top: 2.5rem; padding-top: 1.25rem;
-  border-top: 1px solid rgba(232, 227, 213, 0.08);
-  font-size: 0.7rem; letter-spacing: 0.08em; color: rgba(232, 227, 213, 0.3);
+  border-top: 1px solid var(--rule);
+  font-size: 0.7rem; letter-spacing: 0.08em; color: var(--faint);
 }
 
 /* Homepage hero */
@@ -133,7 +133,7 @@
 .essay-cover img { width: 100%; max-height: 88vh; object-fit: cover; display: block; }
 .essay-head { max-width: 760px; margin: 0 auto; padding: 3.5rem 1.5rem 2rem; text-align: center; }
 .essay-head h1 { font-size: clamp(2.25rem, 4vw, 3.5rem); font-weight: 400; line-height: 1.1; margin: 0.75rem 0 1.25rem; }
-.essay-intro { font-size: 1.15rem; line-height: 1.9; color: #3a3a2e; white-space: pre-line; }
+.essay-intro { font-size: 1.15rem; line-height: 1.9; color: #333333; white-space: pre-line; }
 .essay-images { padding: 1rem 1.5rem 4rem; display: flex; flex-direction: column; gap: 4.5rem; align-items: center; }
 .essay-images figure { margin: 0; max-width: 1200px; width: 100%; }
 .essay-images img { width: 100%; height: auto; display: block; }
