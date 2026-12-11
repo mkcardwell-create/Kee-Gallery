@@ -120,7 +120,7 @@ export default async function Home() {
               <img src={urlFor(keeEdition.image).width(1400).auto('format').url()} alt={keeEdition.title} />
             )}
           </div>
-          <div className="hero-text" style={{ borderRight: 'none', borderLeft: '1px solid var(--rule)' }}>
+          <div className="hero-text" style={{ borderRight: 'none', borderLeft: '2px solid var(--rule)' }}>
             <div>
               <p className="label label-moss">Kee Edition — {keeEdition.month}</p>
               <h2 style={{ fontSize: 'clamp(2rem,3.5vw,3rem)', fontWeight: 400, marginTop: '1rem' }}>

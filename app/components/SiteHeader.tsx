@@ -6,6 +6,7 @@ export default function SiteHeader() {
     <header className="site-header">
       <Link href="/" className="brand">
         Kee Gallery
+        <span className="brand-dot" aria-hidden="true" />
         <span className="label">{LOCATION}</span>
       </Link>
       <nav className="site-nav" aria-label="Main">

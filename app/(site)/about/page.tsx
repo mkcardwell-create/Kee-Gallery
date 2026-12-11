@@ -42,7 +42,7 @@ export default async function AboutPage() {
             DEFAULT_BIO.map((para) => <p key={para.slice(0, 24)}>{para}</p>)
           )}
         </div>
-        <div className="bio" style={{ marginTop: '3.5rem', paddingTop: '2.5rem', borderTop: '1px solid var(--rule)' }}>
+        <div className="bio" style={{ marginTop: '3.5rem', paddingTop: '2.5rem', borderTop: '2px solid var(--rule)' }}>
           <h2 style={{ fontSize: '1.9rem', fontWeight: 400, fontStyle: 'italic', marginBottom: '1.25rem' }}>Cassie Cardwell</h2>
           {CASSIE_BIO.map((para) => <p key={para.slice(0, 24)}>{para}</p>)}
           <p>
