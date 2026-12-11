@@ -8,6 +8,8 @@ export const NAV = [
 
 export const LOCATION = 'Memphis, Tennessee'
 
+export const PHOTOGRAPHER = 'Michael Cardwell'
+
 // Turn on when prints and Kee Editions go on sale.
 export const SHOP_OPEN = false
 

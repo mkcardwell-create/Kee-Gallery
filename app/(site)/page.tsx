@@ -3,7 +3,7 @@ import { groq } from 'next-sanity'
 import { client } from '@/sanity/lib/client'
 import { urlFor } from '@/sanity/lib/image'
 import { essaysQuery, latestDispatchesQuery, siteSettingsQuery } from '@/sanity/lib/queries'
-import { SHOP_OPEN, formatDate, titleCase } from '../components/site'
+import { PHOTOGRAPHER, SHOP_OPEN, formatDate, titleCase } from '../components/site'
 
 export const revalidate = 60
 
@@ -24,7 +24,7 @@ export default async function Home() {
 
   // Homepage photo: the one chosen in Studio, or else the newest dispatch.
   const heroImage = settings?.heroImage?.asset ? settings.heroImage : dispatches[0]?.image
-  const heroAlt = settings?.heroImage?.alt || 'Photograph by Kee'
+  const heroAlt = settings?.heroImage?.alt || `Photograph by ${PHOTOGRAPHER}`
 
   return (
     <>
@@ -45,7 +45,7 @@ export default async function Home() {
           </div>
           <div>
             <p className="hero-quote">&ldquo;{settings?.heroQuote || DEFAULT_QUOTE}&rdquo;</p>
-            <p style={{ fontSize: '1.3rem', fontStyle: 'italic', marginTop: '1rem' }}>— Kee</p>
+            <p style={{ fontSize: '1.3rem', fontStyle: 'italic', marginTop: '1rem' }}>— {PHOTOGRAPHER}</p>
             <Link href="/essays" className="text-link">
               Browse the essays →
             </Link>

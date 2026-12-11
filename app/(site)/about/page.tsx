@@ -8,7 +8,7 @@ export const revalidate = 60
 
 export const metadata: Metadata = {
   title: 'About',
-  description: 'About Kee, photographer, Memphis.',
+  description: 'About Michael Cardwell, photographer, Memphis.',
 }
 
 export default async function AboutPage() {
@@ -18,17 +18,17 @@ export default async function AboutPage() {
     <section className="about">
       <div className="about-photo">
         {settings?.portrait?.asset && (
-          <img src={urlFor(settings.portrait).width(1200).auto('format').url()} alt="Kee" />
+          <img src={urlFor(settings.portrait).width(1200).auto('format').url()} alt="Michael Cardwell" />
         )}
       </div>
       <div className="about-text">
         <p className="label label-moss">About</p>
-        <h1>Kee</h1>
+        <h1>Michael Cardwell</h1>
         <div className="bio">
           {settings?.bio?.length ? (
             <PortableText value={settings.bio} />
           ) : (
-            <p style={{ color: 'var(--faint)', fontStyle: 'italic' }}>A few words about Kee are coming soon.</p>
+            <p style={{ color: 'var(--faint)', fontStyle: 'italic' }}>A few words about Michael are coming soon.</p>
           )}
         </div>
         {settings?.email && (
