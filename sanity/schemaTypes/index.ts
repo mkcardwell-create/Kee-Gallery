@@ -6,6 +6,7 @@ import { keeEditionType } from './keeEditionType'
 import { dropType } from './dropType'
 import { artistType } from './artistType'
 import { projectType } from './projectType'
+import { siteSettingsType } from './siteSettingsType'
 
 export const schema: { types: SchemaTypeDefinition[] } = {
   types: [
@@ -16,5 +17,6 @@ export const schema: { types: SchemaTypeDefinition[] } = {
     dropType,
     artistType,
     projectType,
+    siteSettingsType,
   ],
 }

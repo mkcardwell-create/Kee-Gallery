@@ -4,6 +4,11 @@ export const structure: StructureResolver = (S) =>
   S.list()
     .title('Kee Gallery')
     .items([
+      S.listItem()
+        .title('Homepage & About')
+        .id('siteSettings')
+        .child(S.document().schemaType('siteSettings').documentId('siteSettings')),
+      S.divider(),
       S.documentTypeListItem('essay').title('Essays'),
       S.documentTypeListItem('dispatch').title('Dispatch'),
       S.documentTypeListItem('print').title('Print Shop'),

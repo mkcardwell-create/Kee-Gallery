@@ -12,12 +12,15 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-   export const metadata: Metadata = {
-     title: "Kee Gallery",
-     description:
-       "Photographs and the stories behind them. Film photography, photo essays, and fine art prints from Hernando, Mississippi.",
-   };
-   
+export const metadata: Metadata = {
+  title: {
+    default: "Kee Gallery",
+    template: "%s · Kee Gallery",
+  },
+  description:
+    "Photographs and the stories behind them. Film photography and photo essays from Memphis, Tennessee.",
+};
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
