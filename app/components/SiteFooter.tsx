@@ -26,7 +26,6 @@ export default async function SiteFooter() {
               Instagram
             </a>
           )}
-          {settings?.email && <a href={`mailto:${settings.email}`}>Contact</a>}
         </div>
       </div>
       <div className="footer-base">
