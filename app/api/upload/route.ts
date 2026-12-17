@@ -1,6 +1,7 @@
 import { timingSafeEqual } from 'node:crypto'
 
 import { writeClient } from '@/sanity/lib/writeClient'
+import { urlFor } from '@/sanity/lib/image'
 import { siteToday } from '@/app/components/site'
 import { isUploadType, UPLOAD_TYPES, type UploadType } from '@/app/upload/types'
 
@@ -57,6 +58,7 @@ export async function GET(request: Request) {
 
   const params = new URL(request.url).searchParams
   if (params.get('queue') === 'dispatch') return Response.json(await dispatchQueue())
+  if (params.get('queue') === 'list') return Response.json({ items: await queueItems() })
 
   const type = params.get('type')
   if (!isUploadType(type) || !UPLOAD_TYPES[type].collection) {
@@ -139,6 +141,86 @@ export async function POST(request: Request) {
     console.error('Upload failed', err)
     const message = err instanceof Error ? err.message : 'Upload failed.'
     return Response.json({ error: message }, { status: 500 })
+  }
+}
+
+type QueueItem = { _id: string; date: string; thought?: string; imageOrientation?: string; image?: unknown }
+
+/** Today's dispatch and every scheduled one after it, in order. Published documents only. */
+async function queueItems() {
+  const today = siteToday()
+  const docs = await writeClient.fetch<(QueueItem & { hasDraft: boolean })[]>(
+    `*[_type == "dispatch" && !(_id in path("drafts.**")) && date >= $today] | order(date asc, _createdAt asc) {
+      _id, date, thought, imageOrientation, image,
+      "hasDraft": defined(*[_id == "drafts." + ^._id][0]._id)
+    }`,
+    { today },
+  )
+  return docs.map((d) => ({
+    id: d._id,
+    date: d.date,
+    thought: d.thought ?? '',
+    orientation: d.imageOrientation === 'portrait' ? 'portrait' : 'landscape',
+    image: d.image ? urlFor(d.image as never).width(480).auto('format').url() : null,
+    live: d.date <= today,
+    hasDraft: d.hasDraft,
+  }))
+}
+
+/**
+ * PATCH /api/upload (JSON) — change the dispatch queue
+ *   { action: "thought", id, thought }   edit the words under a photo
+ *   { action: "swap", a, b }             trade the days of two dispatches
+ *   { action: "remove", id }             delete one; everything after it moves up a day
+ * Edits also apply to an unpublished Studio draft of the same dispatch, so the two don't drift apart.
+ */
+export async function PATCH(request: Request) {
+  const denied = authorize(request)
+  if (denied) return denied
+
+  let body: Record<string, unknown>
+  try {
+    body = await request.json()
+  } catch {
+    return Response.json({ error: 'Could not read the request.' }, { status: 400 })
+  }
+  const id = (v: unknown) => (typeof v === 'string' && /^[\w-]+$/.test(v) ? v : null)
+
+  try {
+    const items = await queueItems()
+    const find = (x: string | null) => items.find((i) => i.id === x)
+    const tx = writeClient.transaction()
+    const patchBoth = (item: { id: string; hasDraft: boolean }, set: Record<string, unknown>) => {
+      tx.patch(item.id, (p) => p.set(set))
+      if (item.hasDraft) tx.patch(`drafts.${item.id}`, (p) => p.set(set))
+    }
+
+    if (body.action === 'thought') {
+      const item = find(id(body.id))
+      if (!item) return Response.json({ error: 'That dispatch is no longer in the queue.' }, { status: 404 })
+      patchBoth(item, { thought: String(body.thought ?? '').slice(0, 2000) })
+    } else if (body.action === 'swap') {
+      const a = find(id(body.a))
+      const b = find(id(body.b))
+      if (!a || !b) return Response.json({ error: 'The queue changed; refresh and try again.' }, { status: 409 })
+      patchBoth(a, { date: b.date })
+      patchBoth(b, { date: a.date })
+    } else if (body.action === 'remove') {
+      const at = items.findIndex((i) => i.id === id(body.id))
+      if (at < 0) return Response.json({ error: 'That dispatch is no longer in the queue.' }, { status: 404 })
+      tx.delete(items[at].id)
+      if (items[at].hasDraft) tx.delete(`drafts.${items[at].id}`)
+      // Close the gap: each later dispatch takes the day of the one before it.
+      for (let i = items.length - 1; i > at; i--) patchBoth(items[i], { date: items[i - 1].date })
+    } else {
+      return Response.json({ error: 'Unknown change.' }, { status: 400 })
+    }
+
+    await tx.commit({ visibility: 'sync' })
+    return Response.json({ items: await queueItems() })
+  } catch (err) {
+    console.error('Queue change failed', err)
+    return Response.json({ error: err instanceof Error ? err.message : 'Could not change the queue.' }, { status: 500 })
   }
 }
 

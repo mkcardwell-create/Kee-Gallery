@@ -81,3 +81,19 @@
 .up-item-tools { display: flex; flex-direction: column; align-items: center; gap: 0.25rem; }
 .up-item-tools button { background: none; border: 0; color: var(--muted); font-size: 1.1rem; line-height: 1; padding: 0.15rem 0.3rem; }
 .up-item-tools button:hover { color: var(--ink); }
+
+/* Upload / Queue tabs */
+.up-viewtabs { display: flex; border: 2px solid var(--rule); }
+.up-viewtabs button { background: #fff; border: 0; padding: 0.45rem 0.9rem; font-family: ui-monospace, "IBM Plex Mono", monospace; font-size: 0.68rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--ink); }
+.up-viewtabs button + button { border-left: 2px solid var(--rule); }
+.up-viewtabs button.on { background: var(--ink); color: #fff; }
+
+/* Queue */
+.q-item.live { border-color: var(--accent); }
+.q-item .up-item-tools a.q-studio { font-family: ui-monospace, monospace; font-size: 0.6rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); text-decoration: none; margin-top: 0.25rem; }
+.q-noimg { width: 7rem; height: 7rem; background: #eee; display: block; }
+.q-confirm { display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap; font-size: 0.9rem; padding: 0.6rem; background: #fdf2f3; border: 2px solid var(--accent); }
+.q-confirm span { flex: 1 1 14rem; }
+.q-confirm button { padding: 0.5rem 1rem; }
+.up-empty { font-style: italic; color: var(--muted); }
+@media (max-width: 560px) { .q-noimg { width: 5rem; height: 5rem; } }

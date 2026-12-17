@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 import { photoDate } from './exif'
+import QueueView from './QueueView'
 import { MAX_UPLOAD_BYTES, UPLOAD_TYPES, type UploadType } from './types'
 
 type Status = 'ready' | 'uploading' | 'done' | 'error'
@@ -96,6 +97,7 @@ export default function UploadTool() {
   const [items, setItems] = useState<Item[]>([])
   const [dragging, setDragging] = useState(false)
   const [busy, setBusy] = useState(false)
+  const [view, setView] = useState<'upload' | 'queue'>('upload')
   const [banner, setBanner] = useState<string | null>(null)
 
   // Essay / project target
@@ -374,6 +376,15 @@ export default function UploadTool() {
   const pending = items.filter((i) => i.status !== 'done').length
   const done = items.filter((i) => i.status === 'done')
 
+  if (view === 'queue') {
+    return (
+      <div className="up">
+        <Header onLock={() => lock()} view={view} onView={setView} />
+        <QueueView passcode={passcode} onLocked={lock} />
+      </div>
+    )
+  }
+
   return (
     <div
       className="up"
@@ -390,7 +401,7 @@ export default function UploadTool() {
         addFiles(e.dataTransfer.files)
       }}
     >
-      <Header onLock={() => lock()} />
+      <Header onLock={() => lock()} view={view} onView={setView} />
 
       <section className="up-section">
         <h2 className="label">1 · What sort of image?</h2>
@@ -615,7 +626,15 @@ export default function UploadTool() {
   )
 }
 
-function Header({ onLock }: { onLock?: () => void }) {
+function Header({
+  onLock,
+  view,
+  onView,
+}: {
+  onLock?: () => void
+  view?: 'upload' | 'queue'
+  onView?: (v: 'upload' | 'queue') => void
+}) {
   return (
     <header className="up-header">
       <div className="brand">
@@ -624,6 +643,15 @@ function Header({ onLock }: { onLock?: () => void }) {
         <span className="label">Upload</span>
       </div>
       <nav>
+        {onView && (
+          <div className="up-viewtabs" role="tablist">
+            {(['upload', 'queue'] as const).map((v) => (
+              <button key={v} role="tab" aria-selected={view === v} className={view === v ? 'on' : ''} onClick={() => onView(v)}>
+                {v === 'upload' ? 'Upload' : 'Queue'}
+              </button>
+            ))}
+          </div>
+        )}
         <a className="label" href="/studio" target="_blank" rel="noreferrer">
           Studio
         </a>
