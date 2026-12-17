@@ -58,9 +58,20 @@ export const dispatchType = defineType({
       media: 'image',
     },
     prepare({ title, subtitle, media }) {
+      const thought = (title || '').trim()
+      const today = new Date().toLocaleDateString('en-CA')
+      const when = subtitle
+        ? new Date(`${subtitle}T12:00:00Z`).toLocaleDateString('en-US', {
+            weekday: 'short',
+            month: 'short',
+            day: 'numeric',
+            year: 'numeric',
+            timeZone: 'UTC',
+          })
+        : 'No date'
       return {
-        title: title ? title.slice(0, 60) + '...' : 'Untitled dispatch',
-        subtitle: subtitle,
+        title: thought ? (thought.length > 60 ? thought.slice(0, 60) + '…' : thought) : 'No thought yet',
+        subtitle: `${when} · ${subtitle && subtitle > today ? 'scheduled' : 'on the site'}`,
         media,
       }
     },
