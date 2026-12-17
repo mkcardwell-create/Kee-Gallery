@@ -195,3 +195,43 @@
   .site-footer { padding: 2.5rem 1.25rem; }
   .footer-grid { grid-template-columns: 1fr; }
 }
+
+/* Print Shop */
+.kee-edition { min-height: 640px; }
+.kee-edition .hero-text { order: 2; border-right: none; border-left: 2px solid var(--rule); }
+.kee-edition-title { font-size: clamp(2rem, 3.5vw, 3rem); font-weight: 400; margin: 1rem 0 1.5rem; line-height: 1.1; }
+.kee-edition-details { display: grid; grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); gap: 1rem 1.5rem; margin-top: 2rem; }
+.kee-edition-details dd { margin: 0.3rem 0 0; font-style: italic; color: var(--muted); }
+.kee-edition-price { font-size: 2.25rem; font-style: italic; margin-bottom: 0.5rem; }
+.kee-edition-bio { margin-top: 2rem; font-style: italic; color: var(--muted); line-height: 1.8; max-width: 440px; }
+
+.shop-grid { display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 2px solid var(--rule); }
+.shop-card { background: var(--paper); border-right: 2px solid var(--rule); border-bottom: 2px solid var(--rule); margin-bottom: -2px; }
+.shop-card:nth-child(3n) { border-right: none; }
+.shop-card-img { aspect-ratio: 1; background: var(--dark); padding: 2rem; display: flex; align-items: center; justify-content: center; border-bottom: 2px solid var(--rule); }
+.shop-card-img img { max-width: 100%; max-height: 100%; object-fit: contain; box-shadow: 0 1px 3px rgba(0,0,0,0.12); }
+.shop-card-body { padding: 1.5rem; display: grid; gap: 0.5rem; justify-items: start; }
+.shop-card-body h3 { font-size: 1.2rem; font-weight: 400; line-height: 1.35; }
+.shop-price { font-style: italic; font-size: 1.1rem; }
+.shop-meta { font-style: italic; color: var(--muted); font-size: 0.95rem; line-height: 1.6; }
+.shop-card.sold .shop-card-img img { opacity: 0.55; }
+.shop-sold { color: var(--accent); margin-top: 0.5rem; }
+.shop-inquire {
+  display: inline-block; margin-top: 0.75rem; text-decoration: none;
+  background: var(--ink); color: #fff !important; border: 2px solid var(--ink); padding: 0.7rem 1.3rem;
+  font-family: ui-monospace, "IBM Plex Mono", monospace; font-size: 0.68rem; letter-spacing: 0.2em; text-transform: uppercase;
+}
+.shop-inquire:hover { background: #fff; color: var(--ink) !important; }
+.shop-note { padding: 3rem; color: var(--muted); font-style: italic; }
+
+@media (max-width: 860px) {
+  .kee-edition .hero-text { border-left: none; }
+  .shop-grid { grid-template-columns: 1fr; }
+  .shop-card { border-right: none; }
+  .shop-note { padding: 2rem 1.25rem; }
+}
+@media (min-width: 861px) and (max-width: 1100px) {
+  .shop-grid { grid-template-columns: repeat(2, 1fr); }
+  .shop-card:nth-child(3n) { border-right: 2px solid var(--rule); }
+  .shop-card:nth-child(2n) { border-right: none; }
+}

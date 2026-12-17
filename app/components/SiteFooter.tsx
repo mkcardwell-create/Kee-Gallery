@@ -1,10 +1,14 @@
 import Link from 'next/link'
 import { client } from '@/sanity/lib/client'
 import { siteSettingsQuery } from '@/sanity/lib/queries'
-import { LOCATION, NAV } from './site'
+import { getNav } from './nav'
+import { LOCATION } from './site'
 
 export default async function SiteFooter() {
-  const settings = await client.fetch(siteSettingsQuery, {}, { next: { revalidate: 60 } })
+  const [settings, nav] = await Promise.all([
+    client.fetch(siteSettingsQuery, {}, { next: { revalidate: 60 } }),
+    getNav(),
+  ])
   return (
     <footer className="site-footer">
       <div className="footer-grid">
@@ -16,7 +20,7 @@ export default async function SiteFooter() {
           </p>
         </div>
         <div className="footer-links">
-          {NAV.map((item) => (
+          {nav.map((item) => (
             <Link key={item.href} href={item.href}>
               {item.label}
             </Link>

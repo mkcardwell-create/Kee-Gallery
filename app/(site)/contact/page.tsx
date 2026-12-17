@@ -22,10 +22,12 @@ const TOPICS = [
 export default async function ContactPage({
   searchParams,
 }: {
-  searchParams: Promise<{ topic?: string }>
+  searchParams: Promise<{ topic?: string; print?: string }>
 }) {
-  const [{ topic }, settings] = await Promise.all([searchParams, client.fetch(siteSettingsQuery)])
-  const preset = topic === 'print' ? 'Print inquiry' : 'General'
+  const [{ topic, print }, settings] = await Promise.all([searchParams, client.fetch(siteSettingsQuery)])
+  const preset = topic === 'print' || print ? 'Print inquiry' : 'General'
+  // From an "Inquire" button in the Print Shop: name the print so the message arrives with it.
+  const printName = print?.slice(0, 200).trim()
 
   return (
     <>
@@ -61,11 +63,21 @@ export default async function ContactPage({
             </label>
             <label>
               <span className="label">Message</span>
-              <textarea name="message" rows={7} required />
+              <textarea
+                name="message"
+                rows={7}
+                required
+                defaultValue={printName ? `I'd like to ask about “${printName}”.\n\n` : undefined}
+              />
             </label>
             {/* Formspree drops anything that fills this hidden field, which keeps out most spam bots. */}
             <input type="text" name="_gotcha" tabIndex={-1} autoComplete="off" className="contact-trap" aria-hidden="true" />
-            <input type="hidden" name="_subject" value="New message from kee.gallery" />
+            {printName && <input type="hidden" name="print" value={printName} />}
+            <input
+              type="hidden"
+              name="_subject"
+              value={printName ? `Print inquiry: ${printName}` : 'New message from kee.gallery'}
+            />
             <button type="submit">Send</button>
           </form>
         ) : (

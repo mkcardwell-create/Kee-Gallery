@@ -19,3 +19,30 @@ export const essayQuery = groq`*[_type == "essay" && slug.current == $slug][0] {
 }`
 
 export const essaySlugsQuery = groq`*[_type == "essay" && defined(slug.current)].slug.current`
+
+// ---- Print Shop ----
+// Only published documents are visible to the site, so drafts never show here.
+
+export const activeKeeEditionQuery = groq`*[_type == "keeEdition" && active == true && defined(image)] | order(_updatedAt desc)[0] {
+  _id, title, month, image, quote, camera, lens, film, developed, location, format, paper,
+  price, editionSize, editionRemaining, secondEditionSize, photographerBio
+}`
+
+export const shopQuery = groq`{
+  "edition": *[_type == "keeEdition" && active == true && defined(image)] | order(_updatedAt desc)[0] {
+    _id, title, month, image, quote, camera, lens, film, developed, location, format, paper,
+    price, editionSize, editionRemaining, secondEditionSize, photographerBio
+  },
+  "pastEditions": *[_type == "keeEdition" && active != true && defined(image)] | order(_createdAt desc) {
+    _id, title, month, image, price, editionSize, editionRemaining, secondEditionSize
+  },
+  "drops": *[_type == "drop" && defined(image)] | order(sold asc, order asc, _createdAt asc) {
+    _id, title, image, rollNumber, format, paper, signed, shipsWithin, sold
+  },
+  "prints": *[_type == "print" && defined(image) && featured != false] | order(_createdAt desc) {
+    _id, title, slug, image, price, editionType, editionSize, editionRemaining, camera, film, paper, format
+  }
+}`
+
+// True once anything for sale is published; the menu shows "Print Shop" from then on.
+export const shopOpenQuery = groq`count(*[_type in ["keeEdition", "drop", "print"] && defined(image)]) > 0`

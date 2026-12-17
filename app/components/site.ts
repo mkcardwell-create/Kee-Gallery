@@ -11,8 +11,13 @@ export const LOCATION = 'Memphis, Tennessee'
 
 export const PHOTOGRAPHER = 'Michael Cardwell'
 
-// Turn on when prints and Kee Editions go on sale.
-export const SHOP_OPEN = false
+// Added to the menu automatically once a print, Kee Edition or drop is published.
+export const SHOP_NAV_ITEM = { label: 'Print Shop', href: '/prints' }
+
+/** Link to the contact form, set to a print inquiry with the print named in the message. */
+export function inquireHref(what: string) {
+  return `/contact?topic=print&print=${encodeURIComponent(what)}`
+}
 
 export function formatDate(date?: string) {
   if (!date) return ''

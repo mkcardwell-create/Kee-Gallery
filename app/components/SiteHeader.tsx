@@ -1,7 +1,9 @@
 import Link from 'next/link'
-import { LOCATION, NAV } from './site'
+import { getNav } from './nav'
+import { LOCATION } from './site'
 
-export default function SiteHeader() {
+export default async function SiteHeader() {
+  const nav = await getNav()
   return (
     <header className="site-header">
       <Link href="/" className="brand">
@@ -10,7 +12,7 @@ export default function SiteHeader() {
         <span className="label">{LOCATION}</span>
       </Link>
       <nav className="site-nav" aria-label="Main">
-        {NAV.map((item) => (
+        {nav.map((item) => (
           <Link key={item.href} href={item.href}>
             {item.label}
           </Link>

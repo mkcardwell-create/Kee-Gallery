@@ -1,25 +1,20 @@
 import Link from 'next/link'
-import { groq } from 'next-sanity'
 import { client } from '@/sanity/lib/client'
 import { urlFor } from '@/sanity/lib/image'
-import { essaysQuery, latestDispatchesQuery, siteSettingsQuery } from '@/sanity/lib/queries'
-import { PHOTOGRAPHER, SHOP_OPEN, formatDate, siteToday, titleCase } from '../components/site'
+import { activeKeeEditionQuery, essaysQuery, latestDispatchesQuery, siteSettingsQuery } from '@/sanity/lib/queries'
+import { PHOTOGRAPHER, formatDate, siteToday, titleCase } from '../components/site'
 
 export const revalidate = 60
 
 const DEFAULT_QUOTE =
   "I shoot what I don't want to forget — the people, the places, the quiet between things."
 
-const keeEditionQuery = groq`*[_type == "keeEdition" && active == true][0] {
-  _id, title, month, price, editionSize, editionRemaining, camera, film, format, image
-}`
-
 export default async function Home() {
   const [settings, dispatches, essays, keeEdition] = await Promise.all([
     client.fetch(siteSettingsQuery),
     client.fetch(latestDispatchesQuery, { start: 0, end: 3, today: siteToday() }),
     client.fetch(essaysQuery),
-    SHOP_OPEN ? client.fetch(keeEditionQuery) : Promise.resolve(null),
+    client.fetch(activeKeeEditionQuery),
   ])
 
   // Homepage photo: the one chosen in Studio, or else the newest dispatch.
@@ -113,7 +108,7 @@ export default async function Home() {
         )}
       </section>
 
-      {SHOP_OPEN && keeEdition && (
+      {keeEdition && (
         <section className="hero" style={{ minHeight: 500 }}>
           <div className="hero-photo">
             {keeEdition.image?.asset && (
@@ -138,6 +133,9 @@ export default async function Home() {
               {keeEdition.price && (
                 <p style={{ fontSize: '2rem', fontStyle: 'italic' }}>${keeEdition.price}</p>
               )}
+              <Link href="/prints#kee-edition" className="text-link">
+                In the Print Shop →
+              </Link>
             </div>
           </div>
         </section>
