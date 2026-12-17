@@ -4,6 +4,7 @@ export const NAV = [
   { label: 'Dispatch', href: '/dispatch' },
   { label: 'Essays', href: '/essays' },
   { label: 'About', href: '/about' },
+  { label: 'Contact', href: '/contact' },
 ]
 
 export const LOCATION = 'Memphis, Tennessee'
