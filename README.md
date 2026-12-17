@@ -39,7 +39,9 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 
 Drop images on `/upload` (or tap to pick, or paste), choose what they are, and each one is saved as a **draft** in Sanity for you to finish and publish in `/studio`.
 
-- **Dispatch, Print Shop, Kee Edition, $1 More Drop:** one new draft per image. The title comes from the file name, and Dispatch's portrait/landscape setting is worked out from the image.
+- **Dispatch, "One a day" (the default):** each photo becomes a dispatch dated with the next free day after the last scheduled one. The site shows only dispatches dated today or earlier (Memphis time), so a big batch comes out one a day until the queue is empty. Use "Order by date taken" or the ↑/↓ arrows to set the order. To change an upcoming one, edit it in Studio; to move it, change its date.
+- **Dispatch, "Save as drafts":** one draft per photo, dated when it was taken; publish them yourself.
+- **Print Shop, Kee Edition, $1 More Drop:** one new draft per image. The title comes from the file name, and Dispatch's portrait/landscape setting is worked out from the image.
 - **Essay, Project:** all images go into one draft, either a new one or an existing essay or project. Adding to a published one creates a draft of it, so the live page doesn't change until you publish.
 
 Images over 4 MB are resized in the browser before upload, because of Vercel's request-size limit.

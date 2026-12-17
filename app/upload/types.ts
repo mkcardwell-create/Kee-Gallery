@@ -1,7 +1,7 @@
 // Shared between the /upload page and the /api/upload route.
 
 export const UPLOAD_TYPES = {
-  dispatch: { label: 'Dispatch', hint: 'One draft per image, with today’s date', collection: false },
+  dispatch: { label: 'Dispatch', hint: 'One photo per dispatch: queued one a day, or as drafts', collection: false },
   print: { label: 'Print Shop', hint: 'One draft print per image', collection: false },
   keeEdition: { label: 'Kee Edition', hint: 'One draft edition per image', collection: false },
   drop: { label: '$1 More Drop', hint: 'One draft drop per image', collection: false },

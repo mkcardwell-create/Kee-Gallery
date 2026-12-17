@@ -3,7 +3,7 @@ import { groq } from 'next-sanity'
 import { client } from '@/sanity/lib/client'
 import { urlFor } from '@/sanity/lib/image'
 import { essaysQuery, latestDispatchesQuery, siteSettingsQuery } from '@/sanity/lib/queries'
-import { PHOTOGRAPHER, SHOP_OPEN, formatDate, titleCase } from '../components/site'
+import { PHOTOGRAPHER, SHOP_OPEN, formatDate, siteToday, titleCase } from '../components/site'
 
 export const revalidate = 60
 
@@ -17,7 +17,7 @@ const keeEditionQuery = groq`*[_type == "keeEdition" && active == true][0] {
 export default async function Home() {
   const [settings, dispatches, essays, keeEdition] = await Promise.all([
     client.fetch(siteSettingsQuery),
-    client.fetch(latestDispatchesQuery, { start: 0, end: 3 }),
+    client.fetch(latestDispatchesQuery, { start: 0, end: 3, today: siteToday() }),
     client.fetch(essaysQuery),
     SHOP_OPEN ? client.fetch(keeEditionQuery) : Promise.resolve(null),
   ])

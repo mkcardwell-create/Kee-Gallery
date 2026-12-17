@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 
+import { photoDate } from './exif'
 import { MAX_UPLOAD_BYTES, UPLOAD_TYPES, type UploadType } from './types'
 
 type Status = 'ready' | 'uploading' | 'done' | 'error'
@@ -13,6 +14,10 @@ type Item = {
   orientation: 'landscape' | 'portrait'
   title: string
   caption: string
+  /** Date the photo was taken (from EXIF), if known */
+  taken: string | null
+  /** Dispatch date: the scheduled day, or (drafts mode) editable */
+  date: string
   status: Status
   message?: string
   studioUrl?: string
@@ -22,10 +27,34 @@ type Collection = { id: string; title: string; draft: boolean }
 
 const PASSCODE_KEY = 'kee-upload-passcode'
 const TYPE_KEY = 'kee-upload-type'
+const MODE_KEY = 'kee-upload-dispatch-mode'
+
+type DispatchMode = 'daily' | 'drafts'
+
+function addDays(isoDate: string, days: number) {
+  const d = new Date(`${isoDate}T12:00:00Z`)
+  d.setUTCDate(d.getUTCDate() + days)
+  return d.toISOString().slice(0, 10)
+}
+
+function prettyDate(isoDate: string) {
+  return new Date(`${isoDate}T12:00:00Z`).toLocaleDateString('en-US', {
+    weekday: 'short',
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+    timeZone: 'UTC',
+  })
+}
 
 function titleFromFilename(name: string) {
   const base = name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim()
   return base ? base.charAt(0).toUpperCase() + base.slice(1) : ''
+}
+
+function today() {
+  const d = new Date()
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 }
 
 function loadImage(url: string) {
@@ -74,6 +103,14 @@ export default function UploadTool() {
   const [target, setTarget] = useState<string>('new')
   const [collectionTitle, setCollectionTitle] = useState('')
 
+  // Dispatch: one a day (published with future dates) or plain drafts
+  const [dispatchMode, setDispatchMode] = useState<DispatchMode>(() =>
+    localStorage.getItem(MODE_KEY) === 'drafts' ? 'drafts' : 'daily',
+  )
+  const [queueStart, setQueueStart] = useState<string | null>(null)
+  const [queueInfo, setQueueInfo] = useState<{ last: string | null; scheduled: number } | null>(null)
+  const daily = type === 'dispatch' && dispatchMode === 'daily'
+
   const fileInput = useRef<HTMLInputElement>(null)
   const isCollection = type ? UPLOAD_TYPES[type].collection : false
 
@@ -93,6 +130,64 @@ export default function UploadTool() {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [unlocked, type])
+
+  const refreshQueue = useCallback(
+    () =>
+      fetch('/api/upload?queue=dispatch', { headers: { 'x-upload-passcode': passcode } }).then(async (res) => {
+        const body = await res.json()
+        if (!res.ok) throw new Error(body.error)
+        setQueueStart(body.next)
+        setQueueInfo({ last: body.last, scheduled: body.scheduled })
+      }),
+    [passcode],
+  )
+
+  useEffect(() => {
+    if (!unlocked || type !== 'dispatch') return
+    let cancelled = false
+    fetch('/api/upload?queue=dispatch', { headers: { 'x-upload-passcode': passcode } })
+      .then(async (res) => {
+        const body = await res.json()
+        if (!res.ok) throw new Error(body.error)
+        if (cancelled) return
+        setQueueStart(body.next)
+        setQueueInfo({ last: body.last, scheduled: body.scheduled })
+      })
+      .catch((e) => !cancelled && setBanner(e.message))
+    return () => {
+      cancelled = true
+    }
+  }, [unlocked, type, passcode])
+
+  /** The day each waiting item will go out, in list order. */
+  function scheduleFor(list: Item[]) {
+    const dates = new Map<string, string>()
+    if (!queueStart) return dates
+    let n = 0
+    for (const it of list) if (it.status !== 'done') dates.set(it.id, addDays(queueStart, n++))
+    return dates
+  }
+
+  function sortByTaken() {
+    setItems((prev) => {
+      const done = prev.filter((i) => i.status === 'done')
+      const rest = prev
+        .filter((i) => i.status !== 'done')
+        .sort((a, b) => (a.taken ?? '9999').localeCompare(b.taken ?? '9999'))
+      return [...done, ...rest]
+    })
+  }
+
+  function move(id: string, by: number) {
+    setItems((prev) => {
+      const i = prev.findIndex((x) => x.id === id)
+      const j = i + by
+      if (i < 0 || j < 0 || j >= prev.length || prev[j].status === 'done') return prev
+      const next = [...prev]
+      ;[next[i], next[j]] = [next[j], next[i]]
+      return next
+    })
+  }
 
   function lock(message?: string) {
     localStorage.removeItem(PASSCODE_KEY)
@@ -122,6 +217,7 @@ export default function UploadTool() {
           const img = await loadImage(preview)
           orientation = img.naturalHeight > img.naturalWidth ? 'portrait' : 'landscape'
         } catch {}
+        const taken = await photoDate(file)
         return {
           id: crypto.randomUUID(),
           file,
@@ -129,6 +225,8 @@ export default function UploadTool() {
           orientation,
           title: titleFromFilename(file.name),
           caption: '',
+          taken,
+          date: taken ?? today(),
           status: 'ready',
         }
       }),
@@ -159,51 +257,83 @@ export default function UploadTool() {
     })
   }
 
+  async function uploadOne(item: Item, collectionId: string): Promise<string | 'locked' | null> {
+    update(item.id, { status: 'uploading', message: undefined })
+    try {
+      const img = await loadImage(item.preview)
+      const file = await shrinkToFit(item.file, img)
+      const form = new FormData()
+      form.append('file', file)
+      form.append('type', type!)
+      form.append('orientation', item.orientation)
+      form.append('caption', item.caption)
+      form.append('date', item.date)
+      if (daily) form.append('schedule', '1')
+      form.append('title', isCollection ? collectionTitle : item.title)
+      if (collectionId) form.append('targetId', collectionId)
+
+      const res = await fetch('/api/upload', {
+        method: 'POST',
+        headers: { 'x-upload-passcode': passcode },
+        body: form,
+      })
+      const body = await res.json().catch(() => ({ error: `Upload failed (${res.status}).` }))
+      if (res.status === 401) {
+        update(item.id, { status: 'ready' })
+        lock(body.error)
+        return 'locked'
+      }
+      if (!res.ok) throw new Error(body.error)
+      update(item.id, { status: 'done', studioUrl: body.studioUrl })
+      return body.id as string
+    } catch (e) {
+      update(item.id, { status: 'error', message: e instanceof Error ? e.message : 'Upload failed.' })
+      return null
+    }
+  }
+
   async function uploadAll() {
     if (!type) return
     setBusy(true)
     setBanner(null)
-    // For a new essay/project, the first image creates the draft and the rest join it.
-    let collectionId = isCollection && target !== 'new' ? target : ''
-
-    for (const item of items) {
-      if (item.status === 'done') continue
-      update(item.id, { status: 'uploading', message: undefined })
-      try {
-        const img = await loadImage(item.preview)
-        const file = await shrinkToFit(item.file, img)
-        const form = new FormData()
-        form.append('file', file)
-        form.append('type', type)
-        form.append('orientation', item.orientation)
-        form.append('caption', item.caption)
-        form.append('title', isCollection ? collectionTitle : item.title)
-        if (collectionId) form.append('targetId', collectionId)
-
-        const res = await fetch('/api/upload', {
-          method: 'POST',
-          headers: { 'x-upload-passcode': passcode },
-          body: form,
-        })
-        const body = await res.json().catch(() => ({ error: `Upload failed (${res.status}).` }))
-        if (res.status === 401) {
-          update(item.id, { status: 'ready' })
-          lock(body.error)
-          break
-        }
-        if (!res.ok) throw new Error(body.error)
-        if (isCollection) collectionId = body.id
-        update(item.id, { status: 'done', studioUrl: body.studioUrl })
-      } catch (e) {
-        update(item.id, { status: 'error', message: e instanceof Error ? e.message : 'Upload failed.' })
+    let queue = items.filter((i) => i.status !== 'done')
+    if (daily) {
+      if (!queueStart) {
+        setBanner('Still working out the next free day; try again in a moment.')
+        setBusy(false)
+        return
       }
+      // Fix each photo's day before sending, so parallel uploads can't collide.
+      const dates = scheduleFor(items)
+      queue = queue.map((i) => ({ ...i, date: dates.get(i.id)! }))
+      for (const i of queue) update(i.id, { date: i.date })
     }
-    if (isCollection && collectionId) {
-      const id = collectionId
-      setCollections((prev) =>
-        prev.some((c) => c.id === id) ? prev : [{ id, title: collectionTitle || 'Untitled', draft: true }, ...prev],
-      )
-      setTarget(id)
+
+    if (isCollection) {
+      // One at a time: the first image creates the essay/project draft and the rest join it.
+      let collectionId = target !== 'new' ? target : ''
+      for (const item of queue) {
+        const result = await uploadOne(item, collectionId)
+        if (result === 'locked') break
+        if (result) collectionId = result
+      }
+      if (collectionId) {
+        const id = collectionId
+        setCollections((prev) =>
+          prev.some((c) => c.id === id) ? prev : [{ id, title: collectionTitle || 'Untitled', draft: true }, ...prev],
+        )
+        setTarget(id)
+      }
+    } else {
+      // Separate drafts: send three at a time so a big batch goes quickly.
+      let stop = false
+      const worker = async () => {
+        while (!stop && queue.length) {
+          if ((await uploadOne(queue.shift()!, '')) === 'locked') stop = true
+        }
+      }
+      await Promise.all([worker(), worker(), worker()])
+      if (type === 'dispatch') await refreshQueue().catch(() => {})
     }
     setBusy(false)
   }
@@ -240,6 +370,7 @@ export default function UploadTool() {
     )
   }
 
+  const schedule = daily ? scheduleFor(items) : new Map<string, string>()
   const pending = items.filter((i) => i.status !== 'done').length
   const done = items.filter((i) => i.status === 'done')
 
@@ -303,6 +434,42 @@ export default function UploadTool() {
             )}
           </div>
         )}
+
+        {type === 'dispatch' && (
+          <div className="up-mode">
+            <div className="up-types up-types-2" role="radiogroup">
+              {(
+                [
+                  ['daily', 'One a day', 'Each photo gets the next free day and appears on the site that day'],
+                  ['drafts', 'Save as drafts', 'Nothing appears until you publish it in Studio'],
+                ] as const
+              ).map(([m, label, hint]) => (
+                <button
+                  key={m}
+                  role="radio"
+                  aria-checked={dispatchMode === m}
+                  className={dispatchMode === m ? 'on' : ''}
+                  onClick={() => {
+                    setDispatchMode(m)
+                    localStorage.setItem(MODE_KEY, m)
+                  }}
+                  disabled={busy}
+                >
+                  <span>{label}</span>
+                  <small>{hint}</small>
+                </button>
+              ))}
+            </div>
+            {daily && queueInfo && (
+              <p className="label up-queue">
+                {queueInfo.scheduled > 0
+                  ? `${queueInfo.scheduled} already waiting · queue runs to ${prettyDate(queueInfo.last!)} · `
+                  : 'Queue is empty · '}
+                next free day {queueStart ? prettyDate(queueStart) : '…'}
+              </p>
+            )}
+          </div>
+        )}
       </section>
 
       <section className="up-section">
@@ -331,7 +498,16 @@ export default function UploadTool() {
 
       {items.length > 0 && (
         <section className="up-section">
-          <h2 className="label">3 · Check and send</h2>
+          <div className="up-list-head">
+            <h2 className="label">
+              3 · Check and send · {items.length} photo{items.length === 1 ? '' : 's'}
+            </h2>
+            {daily && pending > 1 && (
+              <button className="label" onClick={sortByTaken} disabled={busy}>
+                Order by date taken
+              </button>
+            )}
+          </div>
           <ul className="up-list">
             {items.map((it) => (
               <li key={it.id} className={`up-item ${it.status}`}>
@@ -357,6 +533,25 @@ export default function UploadTool() {
                       disabled={it.status === 'done' || busy}
                     />
                   )}
+                  {type === 'dispatch' &&
+                    (daily ? (
+                      <p className="up-date label">
+                        {it.status === 'done' ? 'Goes out ' : 'Will go out '}
+                        <strong>{prettyDate(it.status === 'done' ? it.date : (schedule.get(it.id) ?? it.date))}</strong>
+                        {it.taken && <span> · taken {prettyDate(it.taken)}</span>}
+                      </p>
+                    ) : (
+                      <label className="up-date label">
+                        Date
+                        <input
+                          type="date"
+                          value={it.date}
+                          onChange={(e) => update(it.id, { date: e.target.value })}
+                          disabled={it.status === 'done' || busy}
+                        />
+                        {!it.taken && <span>No date in photo · using today</span>}
+                      </label>
+                    ))}
                   <p className="up-status label">
                     {it.status === 'ready' && `${it.orientation} · ${(it.file.size / 1e6).toFixed(1)} MB`}
                     {it.status === 'uploading' && 'Uploading…'}
@@ -371,11 +566,23 @@ export default function UploadTool() {
                     {it.status === 'error' && <span className="up-error">{it.message}</span>}
                   </p>
                 </div>
-                {it.status !== 'uploading' && (
-                  <button className="up-remove" aria-label="Remove" onClick={() => remove(it.id)} disabled={busy}>
-                    ×
-                  </button>
-                )}
+                <div className="up-item-tools">
+                  {it.status !== 'uploading' && (
+                    <button className="up-remove" aria-label="Remove" onClick={() => remove(it.id)} disabled={busy}>
+                      ×
+                    </button>
+                  )}
+                  {daily && it.status !== 'done' && (
+                    <>
+                      <button aria-label="Move earlier" onClick={() => move(it.id, -1)} disabled={busy}>
+                        ↑
+                      </button>
+                      <button aria-label="Move later" onClick={() => move(it.id, 1)} disabled={busy}>
+                        ↓
+                      </button>
+                    </>
+                  )}
+                </div>
               </li>
             ))}
           </ul>
@@ -397,7 +604,9 @@ export default function UploadTool() {
                   ? 'Pick a type first'
                   : !pending
                     ? 'All sent'
-                  : `Add ${pending} to ${UPLOAD_TYPES[type].label} as draft${pending === 1 ? '' : 's'}`}
+                    : daily
+                      ? `Queue ${pending} dispatch${pending === 1 ? '' : 'es'}, one a day`
+                      : `Add ${pending} to ${UPLOAD_TYPES[type].label} as draft${pending === 1 ? '' : 's'}`}
             </button>
           </div>
         </section>
@@ -412,7 +621,7 @@ function Header({ onLock }: { onLock?: () => void }) {
       <div className="brand">
         Kee Gallery
         <span className="brand-dot" aria-hidden="true" />
-        <span className="label">Upload to drafts</span>
+        <span className="label">Upload</span>
       </div>
       <nav>
         <a className="label" href="/studio" target="_blank" rel="noreferrer">

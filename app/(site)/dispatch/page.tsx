@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { client } from '@/sanity/lib/client'
 import { urlFor } from '@/sanity/lib/image'
 import { dispatchCountQuery, latestDispatchesQuery } from '@/sanity/lib/queries'
-import { formatDate } from '../../components/site'
+import { formatDate, siteToday } from '../../components/site'
 
 export const revalidate = 60
 
@@ -23,9 +23,10 @@ export default async function DispatchPage({
   const page = Math.max(1, Number.parseInt(pageParam || '1', 10) || 1)
   const start = (page - 1) * PER_PAGE
 
+  const today = siteToday()
   const [dispatches, total] = await Promise.all([
-    client.fetch(latestDispatchesQuery, { start, end: start + PER_PAGE }),
-    client.fetch(dispatchCountQuery),
+    client.fetch(latestDispatchesQuery, { start, end: start + PER_PAGE, today }),
+    client.fetch(dispatchCountQuery, { today }),
   ])
   const hasOlder = start + PER_PAGE < total
 

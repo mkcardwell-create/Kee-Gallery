@@ -26,3 +26,12 @@ export function formatDate(date?: string) {
 export function titleCase(s?: string) {
   return s ? s.charAt(0).toUpperCase() + s.slice(1) : ''
 }
+
+// Dispatches dated after today stay hidden, so a queue of future-dated ones
+// comes out one a day. "Today" is Memphis time.
+export const SITE_TIME_ZONE = 'America/Chicago'
+
+export function siteToday() {
+  // en-CA formats as YYYY-MM-DD
+  return new Date().toLocaleDateString('en-CA', { timeZone: SITE_TIME_ZONE })
+}

@@ -1,6 +1,7 @@
 import { timingSafeEqual } from 'node:crypto'
 
 import { writeClient } from '@/sanity/lib/writeClient'
+import { siteToday } from '@/app/components/site'
 import { isUploadType, UPLOAD_TYPES, type UploadType } from '@/app/upload/types'
 
 export const runtime = 'nodejs'
@@ -46,12 +47,18 @@ function str(form: FormData, name: string) {
   return typeof v === 'string' ? v.trim() : ''
 }
 
-/** GET /api/upload?type=essay — list existing essays/projects that images can be added to. */
+/**
+ * GET /api/upload?type=essay      list existing essays/projects that images can be added to
+ * GET /api/upload?queue=dispatch  the dispatch queue: how many are waiting and the next free day
+ */
 export async function GET(request: Request) {
   const denied = authorize(request)
   if (denied) return denied
 
-  const type = new URL(request.url).searchParams.get('type')
+  const params = new URL(request.url).searchParams
+  if (params.get('queue') === 'dispatch') return Response.json(await dispatchQueue())
+
+  const type = params.get('type')
   if (!isUploadType(type) || !UPLOAD_TYPES[type].collection) {
     return Response.json({ error: 'Unknown collection type.' }, { status: 400 })
   }
@@ -78,6 +85,8 @@ export async function GET(request: Request) {
  *   title        optional; defaults to the file name
  *   caption      optional; Dispatch "thought", or the image caption in an essay/project
  *   orientation  landscape | portrait (worked out in the browser)
+ *   date         Dispatch only: YYYY-MM-DD, the date the photo was taken
+ *   schedule     Dispatch only: "1" publishes it now with its date, so it appears on that day
  *   targetId     essay/project only: add to this document instead of making a new one
  */
 export async function POST(request: Request) {
@@ -104,6 +113,8 @@ export async function POST(request: Request) {
   const caption = str(form, 'caption')
   const orientation = str(form, 'orientation') === 'portrait' ? 'portrait' : 'landscape'
   const targetId = str(form, 'targetId')
+  const schedule = str(form, 'schedule') === '1' && type === 'dispatch'
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(str(form, 'date')) ? str(form, 'date') : ''
 
   try {
     const asset = await writeClient.assets.upload('image', Buffer.from(await file.arrayBuffer()), {
@@ -117,8 +128,11 @@ export async function POST(request: Request) {
       return Response.json({ ok: true, id, studioUrl: studioUrl(type, id), appended: true })
     }
 
-    const doc = buildDocument(type, { title, caption, orientation, image })
-    const created = await writeClient.create({ _id: `drafts.${crypto.randomUUID()}`, ...doc })
+    const doc = buildDocument(type, { title, caption, orientation, date, image })
+    if (schedule && !date) throw new Error('A scheduled dispatch needs a date.')
+    // Scheduled dispatches are published with their (future) date; the site hides them until that day.
+    const _id = schedule ? crypto.randomUUID() : `drafts.${crypto.randomUUID()}`
+    const created = await writeClient.create({ _id, ...doc })
     const id = created._id.replace(/^drafts\./, '')
     return Response.json({ ok: true, id, studioUrl: studioUrl(type, id), appended: false })
   } catch (err) {
@@ -128,12 +142,37 @@ export async function POST(request: Request) {
   }
 }
 
+async function dispatchQueue() {
+  const today = siteToday()
+  const { last, scheduled } = await writeClient.fetch<{ last: string | null; scheduled: number }>(
+    `{
+      "last": *[_type == "dispatch" && !(_id in path("drafts.**")) && defined(date)] | order(date desc)[0].date,
+      "scheduled": count(*[_type == "dispatch" && !(_id in path("drafts.**")) && date > $today])
+    }`,
+    { today },
+  )
+  // One a day: the day after the latest dispatch, or today if nothing is out today yet.
+  let next = today
+  if (last && last >= today) {
+    const d = new Date(`${last}T12:00:00Z`)
+    d.setUTCDate(d.getUTCDate() + 1)
+    next = d.toISOString().slice(0, 10)
+  }
+  return { today, last: last && last > today ? last : null, scheduled, next }
+}
+
 type Image = { _type: 'image'; asset: { _type: 'reference'; _ref: string } }
 type NewDocument = { _type: UploadType } & Record<string, unknown>
 
 function buildDocument(
   type: UploadType,
-  { title, caption, orientation, image }: { title: string; caption: string; orientation: string; image: Image },
+  {
+    title,
+    caption,
+    orientation,
+    date,
+    image,
+  }: { title: string; caption: string; orientation: string; date: string; image: Image },
 ): NewDocument {
   const slug = { _type: 'slug', current: slugify(title) }
   // Field defaults mirror the initialValue settings in sanity/schemaTypes, which the API does not apply.
@@ -142,7 +181,7 @@ function buildDocument(
       return {
         _type: 'dispatch',
         thought: caption,
-        date: new Date().toISOString().slice(0, 10),
+        date: date || new Date().toISOString().slice(0, 10),
         image,
         imageOrientation: orientation,
         printAvailable: false,
