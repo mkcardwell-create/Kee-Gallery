@@ -16,7 +16,7 @@ const query = groq`{
     _id, date, thought, image, imageOrientation
   },
   "essay": *[_type == "essay" && defined(slug.current)] | order(_createdAt desc)[0] {
-    title, "slug": slug.current, location, intro, coverImage, "imageCount": count(images)
+    title, "slug": slug.current, location, intro, coverImage, "imageCount": count(body[_type == "image"]) + count(body[_type == "photoRow"].images[]) + coalesce(count(images), 0)
   },
   "edition": *[_type == "keeEdition" && active == true && defined(image)] | order(_updatedAt desc)[0] {
     _id, title, month, image, quote, price, editionSize, editionRemaining

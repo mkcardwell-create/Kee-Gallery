@@ -235,3 +235,32 @@
   .shop-card:nth-child(3n) { border-right: 2px solid var(--rule); }
   .shop-card:nth-child(2n) { border-right: none; }
 }
+
+/* Essay story: words and photos in one flow, like a long blog post */
+.story { padding: 0 1.5rem 4rem; display: flex; flex-direction: column; align-items: center; }
+.story > p, .story > h2, .story > blockquote { width: 100%; max-width: 680px; }
+.story > p { font-size: 1.2rem; line-height: 1.85; color: #222; margin: 0 0 1.5rem; }
+.story > h2 { font-size: clamp(1.6rem, 3vw, 2.1rem); font-weight: 400; font-style: italic; line-height: 1.2; margin: 2.5rem 0 1.25rem; }
+.story > blockquote {
+  max-width: 760px; margin: 2.5rem 0 3rem; padding: 0.5rem 0 0.5rem 1.5rem; border-left: 3px solid var(--accent);
+  font-size: clamp(1.45rem, 2.6vw, 1.9rem); line-height: 1.45; font-style: italic; color: var(--ink);
+}
+.story a { color: var(--ink); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.story-photo, .story-row { margin: 2.5rem 0 3.5rem; width: 100%; }
+.story-photo.column { max-width: 680px; }
+.story-photo.wide { max-width: 1200px; }
+.story-photo.full { max-width: none; width: calc(100% + 3rem); margin-left: -1.5rem; margin-right: -1.5rem; }
+.story-photo img { width: 100%; height: auto; display: block; background: var(--dark); }
+.story-row { max-width: 1200px; }
+.story-row > div { display: grid; gap: 0.75rem; align-items: start; }
+.story-row.n2 > div { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.story-row.n3 > div { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.story-row.n4 > div { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.story-row img { width: 100%; height: auto; display: block; background: var(--dark); }
+.story figcaption { margin-top: 0.85rem; font-style: italic; color: var(--muted); font-size: 0.95rem; text-align: center; padding: 0 1rem; }
+@media (max-width: 860px) {
+  .story { padding: 0 1.25rem 3rem; }
+  .story > p { font-size: 1.1rem; }
+  .story-photo.wide, .story-photo.full { width: calc(100% + 2.5rem); margin-left: -1.25rem; margin-right: -1.25rem; max-width: none; }
+  .story-row.n3 > div { grid-template-columns: 1fr; }
+}

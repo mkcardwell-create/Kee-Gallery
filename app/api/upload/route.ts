@@ -300,7 +300,10 @@ function buildDocument(
         title,
         slug,
         coverImage: image,
-        images: [{ ...image, _key: key(), ...(caption ? { caption } : {}) }],
+        // Essays read like a story: photos go into the body, in order, so words can sit between them.
+        ...(type === 'essay'
+          ? { body: [{ ...image, _key: key(), layout: 'wide', ...(caption ? { caption } : {}) }] }
+          : { images: [{ ...image, _key: key(), ...(caption ? { caption } : {}) }] }),
         featured: type === 'project',
         ...(type === 'project' ? { status: 'active', openForSubmissions: false } : {}),
       }
@@ -318,10 +321,12 @@ async function addToCollection(type: UploadType, targetId: string, item: Record<
   if (!draft) {
     await writeClient.createIfNotExists({ ...published!, _id: draftId, _type: type })
   }
+  const field = type === 'essay' ? 'body' : 'images'
+  const entry = type === 'essay' ? { ...item, layout: 'wide' } : item
   await writeClient
     .patch(draftId)
-    .setIfMissing({ images: [], coverImage: { _type: 'image', asset: (item as { asset: unknown }).asset } })
-    .append('images', [item])
+    .setIfMissing({ [field]: [], coverImage: { _type: 'image', asset: (item as { asset: unknown }).asset } })
+    .append(field, [entry])
     .commit({ autoGenerateArrayKeys: true })
   return id
 }

@@ -5,7 +5,7 @@ export const UPLOAD_TYPES = {
   print: { label: 'Print Shop', hint: 'One draft print per image', collection: false },
   keeEdition: { label: 'Kee Edition', hint: 'One draft edition per image', collection: false },
   drop: { label: '$1 More Drop', hint: 'One draft drop per image', collection: false },
-  essay: { label: 'Essay', hint: 'All images go into one essay draft', collection: true },
+  essay: { label: 'Essay', hint: 'Photos go into one essay story, in order: write the words between them in Studio', collection: true },
   project: { label: 'Project', hint: 'All images go into one project draft', collection: true },
 } as const
 

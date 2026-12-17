@@ -15,7 +15,7 @@ export const essaysQuery = groq`*[_type == "essay" && defined(slug.current)] | o
 }`
 
 export const essayQuery = groq`*[_type == "essay" && slug.current == $slug][0] {
-  _id, title, slug, category, location, photographer, camera, film, intro, coverImage, images
+  _id, title, slug, category, location, photographer, camera, film, intro, coverImage, body, images
 }`
 
 export const essaySlugsQuery = groq`*[_type == "essay" && defined(slug.current)].slug.current`

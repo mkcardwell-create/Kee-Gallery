@@ -5,6 +5,7 @@ import { client } from '@/sanity/lib/client'
 import { urlFor } from '@/sanity/lib/image'
 import { essayQuery, essaySlugsQuery } from '@/sanity/lib/queries'
 import { titleCase } from '../../../components/site'
+import EssayStory from './EssayStory'
 
 export const revalidate = 60
 
@@ -55,6 +56,8 @@ export default async function EssayPage({ params }: Props) {
         <h1>{essay.title}</h1>
         {essay.intro && <p className="essay-intro">{essay.intro}</p>}
       </header>
+
+      {essay.body?.length > 0 && <EssayStory value={essay.body} />}
 
       {essay.images?.length > 0 && (
         <div className="essay-images">
