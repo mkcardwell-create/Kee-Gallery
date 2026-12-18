@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { client } from '@/sanity/lib/client'
+import { urlFor } from '@/sanity/lib/image'
 import { siteSettingsQuery } from '@/sanity/lib/queries'
 
 export const revalidate = 60
@@ -39,6 +40,15 @@ export default async function ContactPage({
           inquiry, so tell us which image caught your eye and we’ll write back.
         </p>
       </div>
+
+      {settings?.contactImage?.asset && (
+        <figure className="contact-photo">
+          <img
+            src={urlFor(settings.contactImage).width(1600).auto('format').url()}
+            alt={settings.contactImage.alt || ''}
+          />
+        </figure>
+      )}
 
       <section className="contact">
         {formAction ? (

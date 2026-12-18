@@ -1,7 +1,7 @@
 import { groq } from 'next-sanity'
 
 export const siteSettingsQuery = groq`*[_id == "siteSettings"][0]{
-  heroImage, heroQuote, portrait, bio, instagram, email
+  heroImage, heroQuote, portrait, contactImage, bio, instagram, email
 }`
 
 export const latestDispatchesQuery = groq`*[_type == "dispatch" && defined(image) && date <= $today] | order(date desc, _createdAt desc) [$start...$end] {
