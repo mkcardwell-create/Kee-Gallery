@@ -3,6 +3,8 @@ import { client } from '@/sanity/lib/client'
 import { dropsOpenQuery, siteSettingsQuery } from '@/sanity/lib/queries'
 import { getNav } from './nav'
 import { LOCATION } from './site'
+import NewsletterSignup from './NewsletterSignup'
+import { mailerliteAction } from './newsletter'
 
 export default async function SiteFooter() {
   const [settings, nav, dropsOpen] = await Promise.all([
@@ -11,6 +13,7 @@ export default async function SiteFooter() {
     client.fetch<boolean>(dropsOpenQuery, {}, { next: { revalidate: 60 } }).catch(() => false),
   ])
   const instagram = instagramUrl(settings?.instagram)
+  const signupOpen = Boolean(mailerliteAction())
   return (
     <footer className="site-footer">
       <div className="footer-grid">
@@ -20,6 +23,11 @@ export default async function SiteFooter() {
           <p style={{ fontStyle: 'italic', marginTop: '1rem', lineHeight: 1.9 }}>
             Photographs and the stories behind them.
           </p>
+          {signupOpen && (
+            <div style={{ marginTop: '1.75rem', maxWidth: 420 }}>
+              <NewsletterSignup compact />
+            </div>
+          )}
         </div>
         <div className="footer-links">
           {nav.map((item) => (

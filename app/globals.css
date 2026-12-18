@@ -176,6 +176,24 @@
   font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase;
 }
 .contact-form button:hover { background: #fff; color: var(--ink); }
+.signup { display: grid; gap: 0.75rem; max-width: 520px; }
+.signup label { display: grid; gap: 0.5rem; }
+.signup-row { display: flex; gap: 0; }
+.signup input {
+  flex: 1; min-width: 0; font: inherit; font-size: 1.05rem; color: var(--ink); background: #fff;
+  border: 2px solid var(--rule); border-right: none; border-radius: 0; padding: 0.75rem 0.9rem;
+}
+.signup input:focus { outline: 2px solid var(--accent); outline-offset: 2px; }
+.signup button {
+  cursor: pointer; background: var(--ink); color: #fff; border: 2px solid var(--ink); border-radius: 0;
+  padding: 0.75rem 1.4rem; font-family: ui-monospace, "IBM Plex Mono", monospace;
+  font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase;
+}
+.signup button:hover { background: #fff; color: var(--ink); }
+.signup button:disabled { opacity: 0.6; cursor: default; }
+.signup-compact input { font-size: 0.95rem; padding: 0.6rem 0.8rem; }
+.signup-error { color: var(--accent); font-style: italic; }
+.signup-done { font-style: italic; color: var(--ink); }
 .contact-trap { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
 
 @media (max-width: 860px) {
