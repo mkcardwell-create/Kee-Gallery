@@ -1,14 +1,16 @@
 import Link from 'next/link'
 import { client } from '@/sanity/lib/client'
-import { siteSettingsQuery } from '@/sanity/lib/queries'
+import { dropsOpenQuery, siteSettingsQuery } from '@/sanity/lib/queries'
 import { getNav } from './nav'
 import { LOCATION } from './site'
 
 export default async function SiteFooter() {
-  const [settings, nav] = await Promise.all([
+  const [settings, nav, dropsOpen] = await Promise.all([
     client.fetch(siteSettingsQuery, {}, { next: { revalidate: 60 } }),
     getNav(),
+    client.fetch<boolean>(dropsOpenQuery, {}, { next: { revalidate: 60 } }).catch(() => false),
   ])
+  const instagram = instagramUrl(settings?.instagram)
   return (
     <footer className="site-footer">
       <div className="footer-grid">
@@ -25,8 +27,9 @@ export default async function SiteFooter() {
               {item.label}
             </Link>
           ))}
-          {settings?.instagram && (
-            <a href={settings.instagram} target="_blank" rel="noopener noreferrer">
+          {dropsOpen && <Link href="/prints#drops">$1 More</Link>}
+          {instagram && (
+            <a href={instagram} target="_blank" rel="noopener noreferrer">
               Instagram
             </a>
           )}
@@ -38,4 +41,14 @@ export default async function SiteFooter() {
       </div>
     </footer>
   )
+}
+
+/** Accepts a full Instagram link, "instagram.com/name", "@name" or "name". */
+function instagramUrl(value?: string) {
+  const v = value?.trim()
+  if (!v) return null
+  if (/^https?:\/\//i.test(v)) return v
+  if (/instagram\.com\//i.test(v)) return `https://${v.replace(/^\/+/, '')}`
+  const handle = v.replace(/^@/, '')
+  return /^[A-Za-z0-9._]+$/.test(handle) ? `https://www.instagram.com/${handle}/` : null
 }

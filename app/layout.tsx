@@ -19,6 +19,15 @@ export const metadata: Metadata = {
   },
   description:
     "Photographs and the stories behind them. Film photography and photo essays from Memphis, Tennessee.",
+  metadataBase: new URL("https://www.kee.gallery"),
+  // Shared links show the Kee Gallery card unless a page sets its own image.
+  openGraph: {
+    siteName: "Kee Gallery",
+    type: "website",
+    locale: "en_US",
+    images: [{ url: "/share-image", width: 1200, height: 630, alt: "Kee Gallery, Memphis, Tennessee" }],
+  },
+  twitter: { card: "summary_large_image", images: ["/share-image"] },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

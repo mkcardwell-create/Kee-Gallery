@@ -46,3 +46,6 @@ export const shopQuery = groq`{
 
 // True once anything for sale is published; the menu shows "Print Shop" from then on.
 export const shopOpenQuery = groq`count(*[_type in ["keeEdition", "drop", "print"] && defined(image)]) > 0`
+
+// True once a $1 More drop is published, so the footer can link to it.
+export const dropsOpenQuery = groq`count(*[_type == "drop" && defined(image)]) > 0`
