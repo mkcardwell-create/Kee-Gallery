@@ -213,6 +213,16 @@
 /* Kee Edition photo: always the whole photograph, never cropped */
 .home-edition { min-height: 500px; }
 .home-edition .hero-text { border-right: none; border-left: 2px solid var(--rule); }
+.edition-photo-link { display: block; width: 100%; cursor: pointer; }
+.edition-photo-link img { transition: opacity 0.3s; }
+.edition-photo-link:hover img { opacity: 0.92; }
+.edition-title-link { color: inherit; text-decoration: none; }
+.edition-title-link:hover { text-decoration: underline; text-underline-offset: 0.15em; text-decoration-thickness: 1px; }
+.edition-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.75rem; }
+.edition-actions .shop-inquire { margin-top: 1rem; }
+.edition-actions .text-link { margin-top: 1rem; }
+/* Keep the sticky header from covering the Kee Edition when a link jumps to it */
+#kee-edition { scroll-margin-top: 6rem; }
 .hero-photo.edition-photo { display: flex; align-items: center; justify-content: center; padding: 3rem; }
 .hero-photo.edition-photo img {
   position: static; inset: auto; width: 100%; height: auto; max-height: 100%;
@@ -247,6 +257,7 @@
 
 @media (max-width: 860px) {
   .kee-edition .hero-text, .home-edition .hero-text { border-left: none; }
+  #kee-edition { scroll-margin-top: 8.5rem; }
   .hero-photo.edition-photo, .edition-wide .hero-photo.edition-photo { aspect-ratio: auto; padding: 0; }
   .hero-photo.edition-photo img, .edition-wide .hero-photo.edition-photo img { width: 100%; max-height: none; box-shadow: none; }
   .edition-wide .hero-text { flex-direction: column; align-items: stretch; padding: 2.5rem 1.25rem; }
