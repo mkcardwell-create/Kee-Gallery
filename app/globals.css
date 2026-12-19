@@ -207,6 +207,24 @@
 .kee-edition-details dd { margin: 0.3rem 0 0; font-style: italic; color: var(--muted); }
 .kee-edition-price { font-size: 2.25rem; font-style: italic; margin-bottom: 0.5rem; }
 .kee-edition-bio { margin-top: 2rem; font-style: italic; color: var(--muted); line-height: 1.8; max-width: 440px; }
+.kee-edition-story { margin-top: 1.5rem; display: grid; gap: 1rem; line-height: 1.85; max-width: 34rem; }
+.kee-edition-story + .hero-quote { margin-top: 1.75rem; }
+
+/* Kee Edition photo: always the whole photograph, never cropped */
+.home-edition { min-height: 500px; }
+.home-edition .hero-text { border-right: none; border-left: 2px solid var(--rule); }
+.hero-photo.edition-photo { display: flex; align-items: center; justify-content: center; padding: 3rem; }
+.hero-photo.edition-photo img {
+  position: static; inset: auto; width: 100%; height: auto; max-height: 100%;
+  object-fit: contain; box-shadow: 0 2px 14px rgba(0,0,0,0.35);
+}
+/* Wide frames (panoramas): photo runs full width on top, text below */
+.hero.edition-wide { grid-template-columns: 1fr; min-height: 0; }
+.edition-wide .hero-photo.edition-photo { order: 0; padding: 3.5rem 3rem; }
+.edition-wide .hero-photo.edition-photo img { max-height: 80vh; width: auto; max-width: 100%; }
+.edition-wide .hero-text { order: 1; border-left: none; border-top: 2px solid var(--rule); padding: 3.5rem 3rem; flex-direction: row; align-items: flex-end; }
+.edition-wide .hero-text > div:first-child { flex: 1 1 auto; }
+.edition-wide .hero-text > div:last-child { flex: 0 0 auto; max-width: 22rem; }
 
 .shop-grid { display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 2px solid var(--rule); }
 .shop-card { background: var(--paper); border-right: 2px solid var(--rule); border-bottom: 2px solid var(--rule); margin-bottom: -2px; }
@@ -228,7 +246,11 @@
 .shop-note { padding: 3rem; color: var(--muted); font-style: italic; }
 
 @media (max-width: 860px) {
-  .kee-edition .hero-text { border-left: none; }
+  .kee-edition .hero-text, .home-edition .hero-text { border-left: none; }
+  .hero-photo.edition-photo, .edition-wide .hero-photo.edition-photo { aspect-ratio: auto; padding: 1.25rem; }
+  .edition-wide .hero-photo.edition-photo img { width: 100%; max-height: none; }
+  .edition-wide .hero-text { flex-direction: column; align-items: stretch; padding: 2.5rem 1.25rem; }
+  .edition-wide .hero-text > div:last-child { max-width: none; }
   .shop-grid { grid-template-columns: 1fr; }
   .shop-card { border-right: none; }
   .shop-note { padding: 2rem 1.25rem; }
