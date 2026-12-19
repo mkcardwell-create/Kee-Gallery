@@ -25,6 +25,14 @@ export const keeEditionType = defineType({
       validation: (rule) => rule.required(),
     }),
     defineField({
+      name: 'story',
+      title: 'About this photograph',
+      description:
+        'A paragraph or two on the photograph and why it was chosen. Shown on the Print Shop under the title. Leave an empty line between paragraphs.',
+      type: 'text',
+      rows: 6,
+    }),
+    defineField({
       name: 'quote',
       title: 'Photographer quote',
       type: 'text',

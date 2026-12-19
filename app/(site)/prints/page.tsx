@@ -4,6 +4,7 @@ import { client } from '@/sanity/lib/client'
 import { urlFor } from '@/sanity/lib/image'
 import { shopQuery } from '@/sanity/lib/queries'
 import { inquireHref } from '../../components/site'
+import { EditionPhoto, isWideImage } from '../../components/EditionPhoto'
 
 export const revalidate = 60
 
@@ -168,10 +169,8 @@ function KeeEditionFeature({ edition: e }: { edition: any }) {
     ['Print', join(e.format, e.paper)],
   ]
   return (
-    <section id="kee-edition" className="hero kee-edition">
-      <div className="hero-photo">
-        {e.image?.asset && <img src={urlFor(e.image).width(1600).auto('format').url()} alt={e.title} />}
-      </div>
+    <section id="kee-edition" className={`hero kee-edition${isWideImage(e.image) ? ' edition-wide' : ''}`}>
+      <EditionPhoto image={e.image} alt={e.title} width={isWideImage(e.image) ? 2400 : 1600} />
       <div className="hero-text">
         <div>
           <p className="label label-moss">
@@ -179,6 +178,17 @@ function KeeEditionFeature({ edition: e }: { edition: any }) {
             This month’s Kee Edition · {e.month}
           </p>
           <h2 className="kee-edition-title">{e.title}</h2>
+          {e.story && (
+            <div className="kee-edition-story">
+              {String(e.story)
+                .split(/\n\s*\n/)
+                .map((para: string) => para.trim())
+                .filter(Boolean)
+                .map((para: string, i: number) => (
+                  <p key={i}>{para}</p>
+                ))}
+            </div>
+          )}
           {e.quote && <p className="hero-quote">{e.quote}</p>}
           <dl className="kee-edition-details">
             {details

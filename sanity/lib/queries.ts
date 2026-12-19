@@ -24,13 +24,13 @@ export const essaySlugsQuery = groq`*[_type == "essay" && defined(slug.current)]
 // Only published documents are visible to the site, so drafts never show here.
 
 export const activeKeeEditionQuery = groq`*[_type == "keeEdition" && active == true && defined(image)] | order(_updatedAt desc)[0] {
-  _id, title, month, image, quote, camera, lens, film, developed, location, format, paper,
+  _id, title, month, image, story, quote, camera, lens, film, developed, location, format, paper,
   price, editionSize, editionRemaining, secondEditionSize, photographerBio
 }`
 
 export const shopQuery = groq`{
   "edition": *[_type == "keeEdition" && active == true && defined(image)] | order(_updatedAt desc)[0] {
-    _id, title, month, image, quote, camera, lens, film, developed, location, format, paper,
+    _id, title, month, image, story, quote, camera, lens, film, developed, location, format, paper,
     price, editionSize, editionRemaining, secondEditionSize, photographerBio
   },
   "pastEditions": *[_type == "keeEdition" && active != true && defined(image)] | order(_createdAt desc) {
