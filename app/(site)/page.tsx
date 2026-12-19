@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { client } from '@/sanity/lib/client'
 import { urlFor } from '@/sanity/lib/image'
 import { activeKeeEditionQuery, essaysQuery, latestDispatchesQuery, siteSettingsQuery } from '@/sanity/lib/queries'
-import { PHOTOGRAPHER, formatDate, siteToday, titleCase } from '../components/site'
+import { PHOTOGRAPHER, formatDate, inquireHref, siteToday, titleCase } from '../components/site'
 import { EditionPhoto, isWideImage } from '../components/EditionPhoto'
 
 export const revalidate = 60
@@ -111,12 +111,20 @@ export default async function Home() {
 
       {keeEdition && (
         <section className={`hero home-edition${isWideImage(keeEdition.image) ? ' edition-wide' : ''}`}>
-          <EditionPhoto image={keeEdition.image} alt={keeEdition.title} width={isWideImage(keeEdition.image) ? 2400 : 1400} />
+          <EditionPhoto
+            image={keeEdition.image}
+            alt={keeEdition.title}
+            width={isWideImage(keeEdition.image) ? 2400 : 1400}
+            href="/prints#kee-edition"
+            linkLabel={`${keeEdition.title}: see this Kee Edition in the Print Shop`}
+          />
           <div className="hero-text">
             <div>
               <p className="label label-moss">Kee Edition — {keeEdition.month}</p>
               <h2 style={{ fontSize: 'clamp(2rem,3.5vw,3rem)', fontWeight: 400, marginTop: '1rem' }}>
-                {keeEdition.title}
+                <Link href="/prints#kee-edition" className="edition-title-link">
+                  {keeEdition.title}
+                </Link>
               </h2>
               <p style={{ color: 'var(--muted)', fontStyle: 'italic', marginTop: '1rem' }}>
                 {[keeEdition.camera, keeEdition.film, keeEdition.format].filter(Boolean).join(' · ')}
@@ -130,9 +138,17 @@ export default async function Home() {
               {keeEdition.price && (
                 <p style={{ fontSize: '2rem', fontStyle: 'italic' }}>${keeEdition.price}</p>
               )}
-              <Link href="/prints#kee-edition" className="text-link">
-                In the Print Shop →
-              </Link>
+              <div className="edition-actions">
+                <Link
+                  href={inquireHref(`Kee Edition (${keeEdition.month}): ${keeEdition.title}`)}
+                  className="shop-inquire"
+                >
+                  Buy this print
+                </Link>
+                <Link href="/prints#kee-edition" className="text-link">
+                  Details in the Print Shop →
+                </Link>
+              </div>
             </div>
           </div>
         </section>
