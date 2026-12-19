@@ -247,8 +247,8 @@
 
 @media (max-width: 860px) {
   .kee-edition .hero-text, .home-edition .hero-text { border-left: none; }
-  .hero-photo.edition-photo, .edition-wide .hero-photo.edition-photo { aspect-ratio: auto; padding: 1.25rem; }
-  .edition-wide .hero-photo.edition-photo img { width: 100%; max-height: none; }
+  .hero-photo.edition-photo, .edition-wide .hero-photo.edition-photo { aspect-ratio: auto; padding: 0; }
+  .hero-photo.edition-photo img, .edition-wide .hero-photo.edition-photo img { width: 100%; max-height: none; box-shadow: none; }
   .edition-wide .hero-text { flex-direction: column; align-items: stretch; padding: 2.5rem 1.25rem; }
   .edition-wide .hero-text > div:last-child { max-width: none; }
   .shop-grid { grid-template-columns: 1fr; }
