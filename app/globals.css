@@ -90,6 +90,11 @@
 }
 .hero-photo { background: var(--dark); position: relative; overflow: hidden; }
 .hero-photo img { width: 100%; height: 100%; object-fit: cover; position: absolute; inset: 0; }
+/* A panorama as the homepage photo: full width on top, whole frame, words below */
+.hero.hero-wide { grid-template-columns: 1fr; min-height: 0; }
+.hero-wide .hero-photo { order: -1; }
+.hero-wide .hero-photo img { position: static; height: auto; display: block; }
+.hero-wide .hero-text { border-right: none; padding: 3.5rem 3rem; }
 
 .text-link {
   display: inline-block; margin-top: 1.5rem; text-decoration: none;
@@ -113,6 +118,9 @@
 .card-img { aspect-ratio: 4 / 3; background: var(--dark); overflow: hidden; border-bottom: 2px solid var(--rule); }
 .card-img img { width: 100%; height: 100%; object-fit: cover; transition: opacity 0.3s; }
 .card:hover .card-img img { opacity: 0.85; }
+/* A panorama shows whole inside the card, on the dark ground, never cut to 4:3 */
+.card-img.wide { display: flex; align-items: center; }
+.card-img.wide img { height: auto; object-fit: contain; }
 .card-body { padding: 1.5rem; }
 .card-body h3 { font-size: 1.2rem; font-weight: 400; line-height: 1.35; margin: 0.5rem 0; }
 .card-body p { font-style: italic; color: var(--muted); line-height: 1.8; font-size: 0.95rem; }
@@ -124,6 +132,8 @@
 .dispatch:last-child { border-bottom: none; }
 .dispatch img { width: 100%; height: auto; display: block; background: var(--dark); }
 .dispatch.portrait img { max-width: 520px; margin: 0 auto; }
+/* Panoramas leave the 760px reading column and run as wide as the screen allows */
+.dispatch.wide img { width: min(1320px, calc(100vw - 6rem)); max-width: none; position: relative; left: 50%; transform: translateX(-50%); }
 .dispatch-meta { margin-top: 1.25rem; }
 .dispatch-thought { font-size: 1.15rem; line-height: 1.8; margin-top: 0.5rem; white-space: pre-line; }
 .pager { display: flex; justify-content: space-between; padding-top: 2rem; }
@@ -185,6 +195,10 @@
   .site-nav { gap: 1.25rem; }
   .hero, .about { grid-template-columns: 1fr; min-height: 0; }
   .hero-photo { order: -1; aspect-ratio: 4 / 5; }
+  .hero-wide .hero-photo { aspect-ratio: auto; }
+  .hero-wide .hero-text { padding: 2.5rem 1.25rem; }
+  .card-img.wide { aspect-ratio: auto; }
+  .dispatch.wide img { width: 100vw; }
   .about-photo { min-height: 0; aspect-ratio: 4 / 5; }
   .hero-text, .about-text { padding: 2.5rem 1.25rem; border: none; }
   .card-grid, .dispatch-strip { grid-template-columns: 1fr; }
