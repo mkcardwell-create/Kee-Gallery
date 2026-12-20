@@ -21,10 +21,13 @@ export default async function Home() {
   // Homepage photo: the one chosen in Studio, or else the newest dispatch.
   const heroImage = settings?.heroImage?.asset ? settings.heroImage : dispatches[0]?.image
   const heroAlt = settings?.heroImage?.alt || `Photograph by ${PHOTOGRAPHER}`
+  // A panorama can't fill the half-width hero box without losing most of the frame,
+  // so it runs full width above the words instead.
+  const heroWide = heroImage?.asset ? isWideImage(heroImage) : false
 
   return (
     <>
-      <section className="hero">
+      <section className={`hero${heroWide ? ' hero-wide' : ''}`}>
         <div className="hero-text">
           <div>
             <p className="label label-moss">Ongoing — Memphis &amp; beyond</p>
@@ -50,7 +53,7 @@ export default async function Home() {
         <div className="hero-photo">
           {heroImage?.asset && (
             <img
-              src={urlFor(heroImage).width(1600).auto('format').url()}
+              src={urlFor(heroImage).width(heroWide ? 2400 : 1600).auto('format').url()}
               alt={heroAlt}
             />
           )}
@@ -66,7 +69,7 @@ export default async function Home() {
           <div className="card-grid">
             {essays.slice(0, 3).map((essay: any) => (
               <Link key={essay._id} href={`/essays/${essay.slug.current}`} className="card">
-                <div className="card-img">
+                <div className={`card-img${isWideImage(essay.coverImage) ? ' wide' : ''}`}>
                   {essay.coverImage?.asset && (
                     <img src={urlFor(essay.coverImage).width(900).auto('format').url()} alt={essay.title} />
                   )}
@@ -94,8 +97,13 @@ export default async function Home() {
           <div className="dispatch-strip">
             {dispatches.map((d: any) => (
               <Link key={d._id} href="/dispatch" className="card">
-                <div className="card-img">
-                  <img src={urlFor(d.image).width(900).height(675).auto('format').url()} alt="" />
+                <div className={`card-img${isWideImage(d.image) ? ' wide' : ''}`}>
+                  {isWideImage(d.image) ? (
+                    // Whole panorama, never cut down to 4:3
+                    <img src={urlFor(d.image).width(1400).auto('format').url()} alt="" />
+                  ) : (
+                    <img src={urlFor(d.image).width(900).height(675).auto('format').url()} alt="" />
+                  )}
                 </div>
                 <div className="card-body">
                   <p className="label">{formatDate(d.date)}</p>

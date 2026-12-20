@@ -4,6 +4,7 @@ import { client } from '@/sanity/lib/client'
 import { urlFor } from '@/sanity/lib/image'
 import { dispatchCountQuery, latestDispatchesQuery } from '@/sanity/lib/queries'
 import { formatDate, siteToday } from '../../components/site'
+import { isWideImage } from '../../components/EditionPhoto'
 
 export const revalidate = 60
 
@@ -40,14 +41,17 @@ export default async function DispatchPage({
 
       <div className="dispatch-list">
         {dispatches.length === 0 && <p className="empty">The first dispatch is coming soon.</p>}
-        {dispatches.map((d: any) => (
+        {dispatches.map((d: any) => {
+          // Panoramas break out of the reading column so they show at a real size.
+          const wide = isWideImage(d.image)
+          return (
           <article
             key={d._id}
             id={d._id}
-            className={`dispatch ${d.imageOrientation === 'portrait' ? 'portrait' : ''}`}
+            className={`dispatch${wide ? ' wide' : d.imageOrientation === 'portrait' ? ' portrait' : ''}`}
           >
             <img
-              src={urlFor(d.image).width(1400).auto('format').url()}
+              src={urlFor(d.image).width(wide ? 2400 : 1400).auto('format').url()}
               alt=""
               loading="lazy"
             />
@@ -56,7 +60,8 @@ export default async function DispatchPage({
               <p className="dispatch-thought">{d.thought}</p>
             </div>
           </article>
-        ))}
+          )
+        })}
 
         {(page > 1 || hasOlder) && (
           <nav className="pager" aria-label="More dispatches">

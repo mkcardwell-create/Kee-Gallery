@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { client } from '@/sanity/lib/client'
 import { urlFor } from '@/sanity/lib/image'
+import { isWideImage } from '../../components/EditionPhoto'
 import { essaysQuery } from '@/sanity/lib/queries'
 import { titleCase } from '../../components/site'
 
@@ -25,7 +26,7 @@ export default async function EssaysPage() {
         <div className="card-grid">
           {essays.map((essay: any) => (
             <Link key={essay._id} href={`/essays/${essay.slug.current}`} className="card">
-              <div className="card-img">
+              <div className={`card-img${isWideImage(essay.coverImage) ? ' wide' : ''}`}>
                 {essay.coverImage?.asset && (
                   <img src={urlFor(essay.coverImage).width(900).auto('format').url()} alt={essay.title} />
                 )}
