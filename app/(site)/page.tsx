@@ -76,7 +76,7 @@ export default async function Home() {
             </Link>
           </div>
         ) : (
-          <div className="hero-photo">
+          <div className="hero-photo hero-whole">
             {heroImage?.asset && (
               <img
                 src={urlFor(heroImage).width(heroWide ? 2400 : 1600).auto('format').url()}
