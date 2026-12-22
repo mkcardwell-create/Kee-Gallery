@@ -208,7 +208,7 @@ function KeeEditionFeature({ edition: e }: { edition: any }) {
               ? `Sold out · a second edition of ${e.secondEditionSize} is available`
               : remainingText(e.editionSize, e.editionRemaining)}
           </p>
-          <Inquire what={`Kee Edition (${e.month}): ${e.title}`} label="Buy this print" />
+          <Inquire what={`Kee Edition: ${e.title}`} label="Buy this print" />
           {e.photographerBio && <p className="kee-edition-bio">{e.photographerBio}</p>}
         </div>
       </div>

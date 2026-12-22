@@ -153,7 +153,7 @@ export default async function Home() {
                   )}
                   <div className="edition-actions">
                     <Link
-                      href={inquireHref(`Kee Edition (${keeEdition.month}): ${keeEdition.title}`)}
+                      href={inquireHref(`Kee Edition: ${keeEdition.title}`)}
                       className="shop-inquire"
                     >
                       Buy this print
