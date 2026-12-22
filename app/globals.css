@@ -341,6 +341,11 @@
 .edition-frame .hero { border-bottom: none; }
 .edition-frame .home-edition .hero-text { border-left-width: 1px; }
 .edition-frame .edition-wide .hero-text { border-top-width: 1px; }
+/* The Kee Edition is the one thing for sale here, so its outline uses the red accent */
+.frame.edition-frame { border: 2px solid var(--accent); }
+.edition-frame .frame-head, .edition-frame .frame-note { border-bottom-color: var(--accent); }
+.edition-frame .frame-head > .label:first-child { color: var(--accent); }
+.edition-frame .home-edition .hero-text, .edition-frame .edition-wide .hero-text { border-color: var(--accent); }
 
 @media (max-width: 860px) {
   .hero-photo.hero-framed, .hero-wide .hero-photo.hero-framed { aspect-ratio: auto; padding: 1.25rem 1.25rem 0; }
@@ -349,5 +354,5 @@
   .frame-head, .frame-foot, .frame-note { padding-left: 1rem; padding-right: 1rem; }
   .home-frame-wrap { padding: 2rem 1.25rem; }
   .edition-frame .edition-wide .hero-text { border-top-width: 1px; }
-  .edition-frame .home-edition .hero-text { border-top: 1px solid var(--ink); }
+  .edition-frame .home-edition .hero-text { border-top: 1px solid var(--accent); }
 }
