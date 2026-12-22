@@ -10,7 +10,7 @@ export const revalidate = 60
 
 export const metadata: Metadata = {
   title: 'Print Shop',
-  description: 'Signed photographic prints from Kee Gallery, including the monthly Kee Edition.',
+  description: 'Signed photographic prints from Kee Gallery, including limited-run Kee Editions.',
 }
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -175,7 +175,7 @@ function KeeEditionFeature({ edition: e }: { edition: any }) {
         <div>
           <p className="label label-moss">
             <span className="brand-dot" aria-hidden="true" style={{ marginLeft: 0, marginRight: '0.5rem' }} />
-            This month’s Kee Edition · {e.month}
+            Current Kee Edition · {e.month}
           </p>
           <h2 className="kee-edition-title">{e.title}</h2>
           {e.story && (

@@ -13,7 +13,7 @@ export const keeEditionType = defineType({
     }),
     defineField({
       name: 'month',
-      title: 'Month (e.g. July 2025)',
+      title: 'Released (month and year, e.g. July 2025)',
       type: 'string',
       validation: (rule) => rule.required(),
     }),
