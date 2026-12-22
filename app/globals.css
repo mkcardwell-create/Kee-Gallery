@@ -327,14 +327,25 @@
 .frame-note { padding: 1.1rem 1.25rem; border-bottom: 1px solid var(--ink); font-style: italic; color: var(--muted); line-height: 1.8; }
 
 /* The latest dispatch as the homepage photo */
-.hero-photo.hero-framed { background: var(--paper); padding: 2rem; display: flex; }
-.hero-framed .dispatch-frame { flex: 1; min-height: 0; }
-.hero-framed .frame-img { flex: 1; position: relative; overflow: hidden; background: var(--dark); }
-.hero-framed .frame-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity 0.3s; }
+/* The whole photograph always shows: never cropped, whatever its shape */
+.hero-photo.hero-framed { background: var(--paper); padding: 2rem; display: flex; align-items: center; }
+.hero-framed .dispatch-frame { flex: 1; }
+.hero-framed .frame-img { display: flex; justify-content: center; background: var(--paper); }
+.hero-framed .frame-img img {
+  position: static; inset: auto; display: block; width: auto; height: auto;
+  max-width: 100%; max-height: calc(100vh - 16rem); object-fit: contain; transition: opacity 0.3s;
+}
 .dispatch-frame:hover .frame-img img { opacity: 0.9; }
 .hero-wide .hero-photo.hero-framed { padding: 2rem 3rem 0; }
-.hero-wide .hero-framed .frame-img { flex: none; }
-.hero-wide .hero-framed .frame-img img { position: static; height: auto; display: block; }
+.hero-wide .hero-framed .frame-img img { width: 100%; max-height: none; }
+/* A homepage photo chosen in Studio: also shown whole */
+.hero-photo.hero-whole { display: flex; align-items: center; justify-content: center; padding: 2rem; background: var(--paper); }
+.hero-whole img {
+  position: static; inset: auto; display: block; width: auto; height: auto;
+  max-width: 100%; max-height: calc(100vh - 12rem); object-fit: contain;
+}
+.hero-wide .hero-photo.hero-whole { padding: 2rem 3rem 0; }
+.hero-wide .hero-whole img { width: 100%; max-height: none; }
 
 /* The Kee Edition, outlined, above the dispatch strip */
 .home-frame-wrap { padding: 3rem; border-bottom: 2px solid var(--rule); }
@@ -351,9 +362,9 @@
 .edition-frame .home-edition .hero-text, .edition-frame .edition-wide .hero-text { border-color: var(--accent); }
 
 @media (max-width: 860px) {
-  .hero-photo.hero-framed, .hero-wide .hero-photo.hero-framed { aspect-ratio: auto; padding: 1.25rem 1.25rem 0; }
-  .hero-framed .frame-img { flex: none; aspect-ratio: 4 / 5; }
-  .hero-wide .hero-framed .frame-img { aspect-ratio: auto; }
+  .hero-photo.hero-framed, .hero-wide .hero-photo.hero-framed,
+  .hero-photo.hero-whole, .hero-wide .hero-photo.hero-whole { aspect-ratio: auto; padding: 1.25rem 1.25rem 0; }
+  .hero-framed .frame-img img, .hero-whole img { width: 100%; max-height: none; }
   .frame-head, .frame-foot, .frame-note { padding-left: 1rem; padding-right: 1rem; }
   .home-frame-wrap { padding: 2rem 1.25rem; }
   .edition-frame .edition-wide .hero-text { border-top-width: 2px; }
