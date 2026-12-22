@@ -342,9 +342,12 @@
 .edition-frame .home-edition .hero-text { border-left-width: 1px; }
 .edition-frame .edition-wide .hero-text { border-top-width: 1px; }
 /* The Kee Edition is the one thing for sale here, so its outline uses the red accent */
-.frame.edition-frame { border: 2px solid var(--accent); }
-.edition-frame .frame-head, .edition-frame .frame-note { border-bottom-color: var(--accent); }
-.edition-frame .frame-head > .label:first-child { color: var(--accent); }
+.frame.edition-frame { border: 4px solid var(--accent); }
+.edition-frame .frame-head { background: var(--accent); border-bottom: none; }
+.edition-frame .frame-head .label, .edition-frame .frame-head a { color: var(--ink); }
+.edition-frame .frame-note { border-bottom: 2px solid var(--accent); }
+.edition-frame .home-edition .hero-text { border-left-width: 2px; }
+.edition-frame .edition-wide .hero-text { border-top-width: 2px; }
 .edition-frame .home-edition .hero-text, .edition-frame .edition-wide .hero-text { border-color: var(--accent); }
 
 @media (max-width: 860px) {
@@ -353,6 +356,6 @@
   .hero-wide .hero-framed .frame-img { aspect-ratio: auto; }
   .frame-head, .frame-foot, .frame-note { padding-left: 1rem; padding-right: 1rem; }
   .home-frame-wrap { padding: 2rem 1.25rem; }
-  .edition-frame .edition-wide .hero-text { border-top-width: 1px; }
-  .edition-frame .home-edition .hero-text { border-top: 1px solid var(--accent); }
+  .edition-frame .edition-wide .hero-text { border-top-width: 2px; }
+  .edition-frame .home-edition .hero-text { border-top: 2px solid var(--accent); }
 }
