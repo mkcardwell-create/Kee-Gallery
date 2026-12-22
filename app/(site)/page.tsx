@@ -119,7 +119,7 @@ export default async function Home() {
         <section className="home-frame-wrap">
           <div className="frame edition-frame">
             <div className="frame-head">
-              <p className="label label-moss">Kee Edition · {keeEdition.month}</p>
+              <p className="label label-moss">Kee Edition</p>
               <Link href="/prints#kee-edition" className="label">Print Shop →</Link>
             </div>
             <p className="frame-note">{KEE_EDITION_NOTE}</p>

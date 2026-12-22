@@ -175,7 +175,7 @@ function KeeEditionFeature({ edition: e }: { edition: any }) {
         <div>
           <p className="label label-moss">
             <span className="brand-dot" aria-hidden="true" style={{ marginLeft: 0, marginRight: '0.5rem' }} />
-            Current Kee Edition · {e.month}
+            Current Kee Edition
           </p>
           <h2 className="kee-edition-title">{e.title}</h2>
           {e.story && (
