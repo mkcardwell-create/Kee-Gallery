@@ -9,7 +9,7 @@ export const revalidate = 60
 
 // What a Kee Edition is, shown on the homepage. Draft wording: edit freely.
 const KEE_EDITION_NOTE =
-  'Each month, one photograph is chosen as the Kee Edition: printed by hand, signed, and offered in a small limited edition.'
+  'Kee Editions are limited-run prints for sale: printed by hand, signed, and made in a small edition.'
 
 const DEFAULT_QUOTE =
   "I shoot what I don't want to forget — the people, the places, the quiet between things."
@@ -119,7 +119,7 @@ export default async function Home() {
         <section className="home-frame-wrap">
           <div className="frame edition-frame">
             <div className="frame-head">
-              <p className="label label-moss">Kee Edition · {keeEdition.month}</p>
+              <p className="label label-moss">Kee Edition</p>
               <Link href="/prints#kee-edition" className="label">Print Shop →</Link>
             </div>
             <p className="frame-note">{KEE_EDITION_NOTE}</p>
@@ -133,7 +133,7 @@ export default async function Home() {
               />
               <div className="hero-text">
                 <div>
-                  <p className="label label-moss">This month’s print</p>
+                  <p className="label label-moss">Available now</p>
                   <h2 style={{ fontSize: 'clamp(2rem,3.5vw,3rem)', fontWeight: 400, marginTop: '1rem' }}>
                     <Link href="/prints#kee-edition" className="edition-title-link">
                       {keeEdition.title}
