@@ -314,3 +314,40 @@
   .story-photo.wide, .story-photo.full { width: calc(100% + 2.5rem); margin-left: -1.25rem; margin-right: -1.25rem; max-width: none; }
   .story-row.n3 > div { grid-template-columns: 1fr; }
 }
+
+/* Homepage frames: a thin outline with a small heading, so each section says what it is */
+.frame { display: flex; flex-direction: column; border: 1px solid var(--ink); background: var(--paper); color: inherit; text-decoration: none; }
+.frame-head {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; flex-wrap: wrap;
+  padding: 0.9rem 1.25rem; border-bottom: 1px solid var(--ink);
+}
+.frame-head a { text-decoration: none; }
+.frame-head a:hover { color: var(--ink); }
+.frame-foot { padding: 0.8rem 1.25rem; border-top: 1px solid var(--ink); text-align: right; }
+.frame-note { padding: 1.1rem 1.25rem; border-bottom: 1px solid var(--ink); font-style: italic; color: var(--muted); line-height: 1.8; }
+
+/* The latest dispatch as the homepage photo */
+.hero-photo.hero-framed { background: var(--paper); padding: 2rem; display: flex; }
+.hero-framed .dispatch-frame { flex: 1; min-height: 0; }
+.hero-framed .frame-img { flex: 1; position: relative; overflow: hidden; background: var(--dark); }
+.hero-framed .frame-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity 0.3s; }
+.dispatch-frame:hover .frame-img img { opacity: 0.9; }
+.hero-wide .hero-photo.hero-framed { padding: 2rem 3rem 0; }
+.hero-wide .hero-framed .frame-img { flex: none; }
+.hero-wide .hero-framed .frame-img img { position: static; height: auto; display: block; }
+
+/* The Kee Edition, outlined, above the dispatch strip */
+.home-frame-wrap { padding: 3rem; border-bottom: 2px solid var(--rule); }
+.edition-frame .hero { border-bottom: none; }
+.edition-frame .home-edition .hero-text { border-left-width: 1px; }
+.edition-frame .edition-wide .hero-text { border-top-width: 1px; }
+
+@media (max-width: 860px) {
+  .hero-photo.hero-framed, .hero-wide .hero-photo.hero-framed { aspect-ratio: auto; padding: 1.25rem 1.25rem 0; }
+  .hero-framed .frame-img { flex: none; aspect-ratio: 4 / 5; }
+  .hero-wide .hero-framed .frame-img { aspect-ratio: auto; }
+  .frame-head, .frame-foot, .frame-note { padding-left: 1rem; padding-right: 1rem; }
+  .home-frame-wrap { padding: 2rem 1.25rem; }
+  .edition-frame .edition-wide .hero-text { border-top-width: 1px; }
+  .edition-frame .home-edition .hero-text { border-top: 1px solid var(--ink); }
+}

@@ -7,6 +7,10 @@ import { EditionPhoto, isWideImage } from '../components/EditionPhoto'
 
 export const revalidate = 60
 
+// What a Kee Edition is, shown on the homepage. Draft wording: edit freely.
+const KEE_EDITION_NOTE =
+  'Each month, one photograph is chosen as the Kee Edition: printed by hand, signed, and offered in a small limited edition.'
+
 const DEFAULT_QUOTE =
   "I shoot what I don't want to forget — the people, the places, the quiet between things."
 
@@ -19,7 +23,9 @@ export default async function Home() {
   ])
 
   // Homepage photo: the one chosen in Studio, or else the newest dispatch.
-  const heroImage = settings?.heroImage?.asset ? settings.heroImage : dispatches[0]?.image
+  const latest = dispatches[0]
+  const heroIsDispatch = !settings?.heroImage?.asset && Boolean(latest?.image?.asset)
+  const heroImage = heroIsDispatch ? latest.image : settings?.heroImage
   const heroAlt = settings?.heroImage?.alt || `Photograph by ${PHOTOGRAPHER}`
   // A panorama can't fill the half-width hero box without losing most of the frame,
   // so it runs full width above the words instead.
@@ -50,14 +56,35 @@ export default async function Home() {
             </Link>
           </div>
         </div>
-        <div className="hero-photo">
-          {heroImage?.asset && (
-            <img
-              src={urlFor(heroImage).width(heroWide ? 2400 : 1600).auto('format').url()}
-              alt={heroAlt}
-            />
-          )}
-        </div>
+        {heroIsDispatch ? (
+          // The homepage photo is the newest dispatch: frame it and say so
+          <div className="hero-photo hero-framed">
+            <Link href="/dispatch" className="frame dispatch-frame" aria-label="The latest dispatch: see every dispatch">
+              <div className="frame-head">
+                <p className="label label-moss">The Latest Dispatch</p>
+                {latest?.date && <p className="label">{formatDate(latest.date)}</p>}
+              </div>
+              <div className="frame-img">
+                <img
+                  src={urlFor(heroImage).width(heroWide ? 2400 : 1600).auto('format').url()}
+                  alt={heroAlt}
+                />
+              </div>
+              <div className="frame-foot">
+                <span className="label label-moss">Every dispatch →</span>
+              </div>
+            </Link>
+          </div>
+        ) : (
+          <div className="hero-photo">
+            {heroImage?.asset && (
+              <img
+                src={urlFor(heroImage).width(heroWide ? 2400 : 1600).auto('format').url()}
+                alt={heroAlt}
+              />
+            )}
+          </div>
+        )}
       </section>
 
       <section>
@@ -88,6 +115,60 @@ export default async function Home() {
         )}
       </section>
 
+      {keeEdition && (
+        <section className="home-frame-wrap">
+          <div className="frame edition-frame">
+            <div className="frame-head">
+              <p className="label label-moss">Kee Edition · {keeEdition.month}</p>
+              <Link href="/prints#kee-edition" className="label">Print Shop →</Link>
+            </div>
+            <p className="frame-note">{KEE_EDITION_NOTE}</p>
+            <div className={`hero home-edition${isWideImage(keeEdition.image) ? ' edition-wide' : ''}`}>
+              <EditionPhoto
+                image={keeEdition.image}
+                alt={keeEdition.title}
+                width={isWideImage(keeEdition.image) ? 2400 : 1400}
+                href="/prints#kee-edition"
+                linkLabel={`${keeEdition.title}: see this Kee Edition in the Print Shop`}
+              />
+              <div className="hero-text">
+                <div>
+                  <p className="label label-moss">This month’s print</p>
+                  <h2 style={{ fontSize: 'clamp(2rem,3.5vw,3rem)', fontWeight: 400, marginTop: '1rem' }}>
+                    <Link href="/prints#kee-edition" className="edition-title-link">
+                      {keeEdition.title}
+                    </Link>
+                  </h2>
+                  <p style={{ color: 'var(--muted)', fontStyle: 'italic', marginTop: '1rem' }}>
+                    {[keeEdition.camera, keeEdition.film, keeEdition.format].filter(Boolean).join(' · ')}
+                    {keeEdition.editionSize ? ` · Edition of ${keeEdition.editionSize}` : ''}
+                    {typeof keeEdition.editionRemaining === 'number'
+                      ? ` (${keeEdition.editionRemaining} remaining)`
+                      : ''}
+                  </p>
+                </div>
+                <div>
+                  {keeEdition.price && (
+                    <p style={{ fontSize: '2rem', fontStyle: 'italic' }}>${keeEdition.price}</p>
+                  )}
+                  <div className="edition-actions">
+                    <Link
+                      href={inquireHref(`Kee Edition (${keeEdition.month}): ${keeEdition.title}`)}
+                      className="shop-inquire"
+                    >
+                      Buy this print
+                    </Link>
+                    <Link href="/prints#kee-edition" className="text-link">
+                      Details in the Print Shop →
+                    </Link>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
+
       <section>
         <div className="section-head">
           <h2>Dispatch</h2>
@@ -117,50 +198,6 @@ export default async function Home() {
         )}
       </section>
 
-      {keeEdition && (
-        <section className={`hero home-edition${isWideImage(keeEdition.image) ? ' edition-wide' : ''}`}>
-          <EditionPhoto
-            image={keeEdition.image}
-            alt={keeEdition.title}
-            width={isWideImage(keeEdition.image) ? 2400 : 1400}
-            href="/prints#kee-edition"
-            linkLabel={`${keeEdition.title}: see this Kee Edition in the Print Shop`}
-          />
-          <div className="hero-text">
-            <div>
-              <p className="label label-moss">Kee Edition — {keeEdition.month}</p>
-              <h2 style={{ fontSize: 'clamp(2rem,3.5vw,3rem)', fontWeight: 400, marginTop: '1rem' }}>
-                <Link href="/prints#kee-edition" className="edition-title-link">
-                  {keeEdition.title}
-                </Link>
-              </h2>
-              <p style={{ color: 'var(--muted)', fontStyle: 'italic', marginTop: '1rem' }}>
-                {[keeEdition.camera, keeEdition.film, keeEdition.format].filter(Boolean).join(' · ')}
-                {keeEdition.editionSize ? ` · Edition of ${keeEdition.editionSize}` : ''}
-                {typeof keeEdition.editionRemaining === 'number'
-                  ? ` (${keeEdition.editionRemaining} remaining)`
-                  : ''}
-              </p>
-            </div>
-            <div>
-              {keeEdition.price && (
-                <p style={{ fontSize: '2rem', fontStyle: 'italic' }}>${keeEdition.price}</p>
-              )}
-              <div className="edition-actions">
-                <Link
-                  href={inquireHref(`Kee Edition (${keeEdition.month}): ${keeEdition.title}`)}
-                  className="shop-inquire"
-                >
-                  Buy this print
-                </Link>
-                <Link href="/prints#kee-edition" className="text-link">
-                  Details in the Print Shop →
-                </Link>
-              </div>
-            </div>
-          </div>
-        </section>
-      )}
     </>
   )
 }
