@@ -192,7 +192,9 @@
 
 @media (max-width: 860px) {
   .site-header { padding: 1rem 1.25rem; flex-direction: column; align-items: flex-start; gap: 0.75rem; }
-  .site-nav { gap: 1.25rem; }
+  /* Phones: keep every main link on one row, spread across the header's width */
+  .site-nav { width: 100%; justify-content: space-between; gap: 0.75rem; }
+  .site-nav a { letter-spacing: 0.1em; white-space: nowrap; padding: 0.35rem 0; }
   .hero, .about { grid-template-columns: 1fr; min-height: 0; }
   .hero-photo { order: -1; aspect-ratio: 4 / 5; }
   .hero-wide .hero-photo { aspect-ratio: auto; }
@@ -369,4 +371,11 @@
   .home-frame-wrap { padding: 2rem 1.25rem; }
   .edition-frame .edition-wide .hero-text { border-top-width: 2px; }
   .edition-frame .home-edition .hero-text { border-top: 2px solid var(--accent); }
+}
+
+/* Small phones (360px and narrower): slightly smaller menu type so the row still fits */
+@media (max-width: 370px) {
+  .site-header { padding: 1rem; }
+  .site-nav { gap: 0.5rem; }
+  .site-nav a { font-size: 0.62rem; letter-spacing: 0.06em; }
 }
