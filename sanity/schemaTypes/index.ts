@@ -7,6 +7,8 @@ import { dropType } from './dropType'
 import { artistType } from './artistType'
 import { projectType } from './projectType'
 import { siteSettingsType } from './siteSettingsType'
+import { stockType } from './stockType'
+import { orderType } from './orderType'
 
 export const schema: { types: SchemaTypeDefinition[] } = {
   types: [
@@ -18,5 +20,7 @@ export const schema: { types: SchemaTypeDefinition[] } = {
     artistType,
     projectType,
     siteSettingsType,
+    stockType,
+    orderType,
   ],
 }

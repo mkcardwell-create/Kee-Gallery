@@ -50,6 +50,30 @@ export const structure: StructureResolver = (S) => {
         ),
       S.documentTypeListItem('print').title('Print Shop'),
       S.documentTypeListItem('keeEdition').title('Kee Edition'),
+      S.listItem()
+        .title('Orders')
+        .id('orders')
+        .schemaType('order')
+        .child(
+          // Made only by checkout, so there's no "new order" button here.
+          S.documentList()
+            .title('Orders')
+            .schemaType('order')
+            .filter('_type == "order"')
+            .defaultOrdering([{field: 'paidAt', direction: 'desc'}])
+            .initialValueTemplates([]),
+        ),
+      S.listItem()
+        .title('Stock')
+        .id('stock')
+        .schemaType('stock')
+        .child(
+          S.documentList()
+            .title('Stock')
+            .schemaType('stock')
+            .filter('_type == "stock"')
+            .initialValueTemplates([]),
+        ),
       S.documentTypeListItem('drop').title('$1 More Drops'),
       S.documentTypeListItem('artist').title('Artists'),
       S.documentTypeListItem('project').title('Projects'),

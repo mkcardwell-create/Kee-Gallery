@@ -4,6 +4,9 @@ import { urlFor } from '@/sanity/lib/image'
 import { activeKeeEditionQuery, essaysQuery, latestDispatchesQuery, siteSettingsQuery } from '@/sanity/lib/queries'
 import { PHOTOGRAPHER, formatDate, inquireHref, siteToday, titleCase } from '../components/site'
 import { EditionPhoto, isWideImage } from '../components/EditionPhoto'
+import { BuyEditionButton } from '../components/BuyEditionButton'
+import { checkoutEnabled, checkoutMode } from '@/app/lib/checkout/config'
+import { availability, availabilityShort, stockPrefixFor } from '@/app/lib/checkout/stock'
 
 export const revalidate = 60
 
@@ -15,12 +18,19 @@ const DEFAULT_QUOTE =
   "I shoot what I don't want to forget — the people, the places, the quiet between things."
 
 export default async function Home() {
+  const mode = checkoutMode()
+  const checkout = checkoutEnabled()
   const [settings, dispatches, essays, keeEdition] = await Promise.all([
     client.fetch(siteSettingsQuery),
     client.fetch(latestDispatchesQuery, { start: 0, end: 3, today: siteToday() }),
     client.fetch(essaysQuery),
-    client.fetch(activeKeeEditionQuery),
+    client.fetch(activeKeeEditionQuery, { stockPrefix: stockPrefixFor(mode) }, { useCdn: !checkout }),
   ])
+  // With checkout on, the count is worked out from sales and holds; before that it's the hand-typed number.
+  const editionAvail =
+    keeEdition && checkout && keeEdition.price && keeEdition.editionSize
+      ? availability(keeEdition, keeEdition.stock, mode, Date.now())
+      : null
 
   // Homepage photo: the one chosen in Studio, or else the newest dispatch.
   const latest = dispatches[0]
@@ -142,9 +152,11 @@ export default async function Home() {
                   <p style={{ color: 'var(--muted)', fontStyle: 'italic', marginTop: '1rem' }}>
                     {[keeEdition.camera, keeEdition.film, keeEdition.format].filter(Boolean).join(' · ')}
                     {keeEdition.editionSize ? ` · Edition of ${keeEdition.editionSize}` : ''}
-                    {typeof keeEdition.editionRemaining === 'number'
-                      ? ` (${keeEdition.editionRemaining} remaining)`
-                      : ''}
+                    {editionAvail
+                      ? ` (${availabilityShort(editionAvail)})`
+                      : typeof keeEdition.editionRemaining === 'number'
+                        ? ` (${keeEdition.editionRemaining} remaining)`
+                        : ''}
                   </p>
                 </div>
                 <div>
@@ -152,12 +164,16 @@ export default async function Home() {
                     <p style={{ fontSize: '2rem', fontStyle: 'italic' }}>${keeEdition.price}</p>
                   )}
                   <div className="edition-actions">
-                    <Link
-                      href={inquireHref(`Kee Edition: ${keeEdition.title}`)}
-                      className="shop-inquire"
-                    >
-                      Buy this print
-                    </Link>
+                    {editionAvail ? (
+                      <BuyEditionButton editionId={keeEdition._id} state={editionAvail.state} />
+                    ) : (
+                      <Link
+                        href={inquireHref(`Kee Edition: ${keeEdition.title}`)}
+                        className="shop-inquire"
+                      >
+                        Buy this print
+                      </Link>
+                    )}
                     <Link href="/prints#kee-edition" className="text-link">
                       Details in the Print Shop →
                     </Link>

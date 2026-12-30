@@ -88,7 +88,9 @@ export const keeEditionType = defineType({
     }),
     defineField({
       name: 'editionRemaining',
-      title: 'Remaining',
+      title: 'Remaining (starting count for checkout)',
+      description:
+        'Set this to the real number left before the first live checkout: copies already sold are read from here once (edition size minus this number). After that the site works the count out from sales, and corrections go in Stock.',
       type: 'number',
     }),
     defineField({
