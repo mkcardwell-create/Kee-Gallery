@@ -379,3 +379,10 @@
   .site-nav { gap: 0.5rem; }
   .site-nav a { font-size: 0.62rem; letter-spacing: 0.06em; }
 }
+
+/* Kee Edition checkout button */
+button.shop-inquire { cursor: pointer; }
+button.shop-inquire:disabled { cursor: default; background: #fff; color: var(--muted) !important; border-color: var(--rule); }
+.shop-buy-wrap { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 0.5rem; }
+.shop-buy-message { max-width: 22rem; font-size: 0.95rem; font-style: italic; color: var(--muted); }
+.thanks p + p { margin-top: 1rem; }

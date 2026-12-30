@@ -5,6 +5,9 @@ import { urlFor } from '@/sanity/lib/image'
 import { shopQuery } from '@/sanity/lib/queries'
 import { inquireHref } from '../../components/site'
 import { EditionPhoto, isWideImage } from '../../components/EditionPhoto'
+import { BuyEditionButton } from '../../components/BuyEditionButton'
+import { checkoutEnabled, checkoutMode } from '@/app/lib/checkout/config'
+import { availability, availabilityText, stockPrefixFor, type CheckoutMode } from '@/app/lib/checkout/stock'
 
 export const revalidate = 60
 
@@ -33,7 +36,14 @@ function Inquire({ what, label = 'Inquire' }: { what: string; label?: string }) 
 }
 
 export default async function PrintShopPage() {
-  const { edition, pastEditions, drops, prints }: Shop = await client.fetch(shopQuery)
+  const mode = checkoutMode()
+  const checkout = checkoutEnabled()
+  // With checkout on, read the count fresh rather than from the CDN.
+  const { edition, pastEditions, drops, prints }: Shop = await client.fetch(
+    shopQuery,
+    { stockPrefix: stockPrefixFor(mode) },
+    { useCdn: !checkout },
+  )
   const empty = !edition && !pastEditions.length && !drops.length && !prints.length
 
   return (
@@ -49,7 +59,7 @@ export default async function PrintShopPage() {
 
       {empty && <p className="empty">The print shop opens soon.</p>}
 
-      {edition && <KeeEditionFeature edition={edition} />}
+      {edition && <KeeEditionFeature edition={edition} checkout={checkout} mode={mode} />}
 
       {drops.length > 0 && (
         <section id="drops">
@@ -158,8 +168,10 @@ function ShopImage({ image, alt }: { image: any; alt: string }) {
   )
 }
 
-function KeeEditionFeature({ edition: e }: { edition: any }) {
-  const soldOut = e.editionRemaining === 0
+function KeeEditionFeature({ edition: e, checkout, mode }: { edition: any; checkout: boolean; mode: CheckoutMode }) {
+  // With checkout on, the count is worked out from sales and holds; before that it's the hand-typed number.
+  const avail = checkout && e.price && e.editionSize ? availability(e, e.stock, mode, Date.now()) : null
+  const soldOut = avail ? avail.state === 'soldout' : e.editionRemaining === 0
   const details: [string, string | undefined][] = [
     ['Camera', e.camera],
     ['Lens', e.lens],
@@ -206,9 +218,15 @@ function KeeEditionFeature({ edition: e }: { edition: any }) {
           <p className="label">
             {soldOut && e.secondEditionSize
               ? `Sold out · a second edition of ${e.secondEditionSize} is available`
-              : remainingText(e.editionSize, e.editionRemaining)}
+              : avail
+                ? availabilityText(avail)
+                : remainingText(e.editionSize, e.editionRemaining)}
           </p>
-          <Inquire what={`Kee Edition: ${e.title}`} label="Buy this print" />
+          {avail ? (
+            <BuyEditionButton editionId={e._id} state={avail.state} />
+          ) : (
+            <Inquire what={`Kee Edition: ${e.title}`} label="Buy this print" />
+          )}
           {e.photographerBio && <p className="kee-edition-bio">{e.photographerBio}</p>}
         </div>
       </div>

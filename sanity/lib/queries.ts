@@ -23,15 +23,18 @@ export const essaySlugsQuery = groq`*[_type == "essay" && defined(slug.current)]
 // ---- Print Shop ----
 // Only published documents are visible to the site, so drafts never show here.
 
+// $stockPrefix is "stock-" (live) or "stock-test-" (test): see app/lib/checkout/stock.ts.
 export const activeKeeEditionQuery = groq`*[_type == "keeEdition" && active == true && defined(image)] | order(_updatedAt desc)[0] {
   _id, title, month, image, story, quote, camera, lens, film, developed, location, format, paper,
-  price, editionSize, editionRemaining, secondEditionSize, photographerBio
+  price, editionSize, editionRemaining, secondEditionSize, photographerBio,
+  "stock": *[_id == $stockPrefix + ^._id][0]{ sold, holds }
 }`
 
 export const shopQuery = groq`{
   "edition": *[_type == "keeEdition" && active == true && defined(image)] | order(_updatedAt desc)[0] {
     _id, title, month, image, story, quote, camera, lens, film, developed, location, format, paper,
-    price, editionSize, editionRemaining, secondEditionSize, photographerBio
+    price, editionSize, editionRemaining, secondEditionSize, photographerBio,
+    "stock": *[_id == $stockPrefix + ^._id][0]{ sold, holds }
   },
   "pastEditions": *[_type == "keeEdition" && active != true && defined(image)] | order(_createdAt desc) {
     _id, title, month, image, price, editionSize, editionRemaining, secondEditionSize

@@ -19,6 +19,10 @@ export default defineConfig({
   dataset,
   // Add and edit the content schema in the './sanity/schemaTypes' folder
   schema,
+  // Stock and orders are made by checkout, never by hand.
+  document: {
+    newDocumentOptions: (prev) => prev.filter((item) => !['stock', 'order'].includes(item.templateId)),
+  },
   plugins: [
     structureTool({structure}),
     // Vision is for querying with GROQ from inside the Studio

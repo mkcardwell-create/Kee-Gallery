@@ -4,6 +4,8 @@ import { groq } from 'next-sanity'
 import { client } from '@/sanity/lib/client'
 import { urlFor } from '@/sanity/lib/image'
 import { siteToday } from '@/app/components/site'
+import { checkoutEnabled, checkoutMode } from '@/app/lib/checkout/config'
+import { availability, availabilityText, stockPrefixFor } from '@/app/lib/checkout/stock'
 
 // Read-only feed of what's new on the site, used to fill the newsletter.
 // Only published content is visible to this client, so drafts never appear.
@@ -19,7 +21,8 @@ const query = groq`{
     title, "slug": slug.current, location, intro, coverImage, "imageCount": count(body[_type == "image"]) + count(body[_type == "photoRow"].images[]) + coalesce(count(images), 0)
   },
   "edition": *[_type == "keeEdition" && active == true && defined(image)] | order(_updatedAt desc)[0] {
-    _id, title, month, image, quote, price, editionSize, editionRemaining
+    _id, title, month, image, quote, price, editionSize, editionRemaining,
+    "stock": *[_id == $stockPrefix + ^._id][0]{ sold, holds }
   },
   "drops": *[_type == "drop" && defined(image) && sold != true] | order(order asc, _createdAt asc)[0...3] {
     _id, title, image, format
@@ -34,7 +37,11 @@ const img = (source: unknown, width = 1200) =>
   source ? urlFor(source as never).width(width).format('jpg').quality(80).url() : null
 
 export async function GET() {
-  const d = await client.fetch(query, { today: siteToday() })
+  const mode = checkoutMode()
+  const d = await client.fetch(query, { today: siteToday(), stockPrefix: stockPrefixFor(mode) })
+  // With checkout on, the count comes from sales; before that, nothing changes here.
+  const editionCount =
+    d.edition && checkoutEnabled() ? availabilityText(availability(d.edition, d.edition.stock, mode, Date.now())) : ''
 
   const shop = [
     ...(d.edition
@@ -42,7 +49,7 @@ export async function GET() {
           {
             kind: 'Kee Edition',
             title: d.edition.title,
-            detail: [d.edition.month, d.edition.editionSize && `Edition of ${d.edition.editionSize}`]
+            detail: [d.edition.month, editionCount || (d.edition.editionSize && `Edition of ${d.edition.editionSize}`)]
               .filter(Boolean)
               .join(' · '),
             price: d.edition.price ? `$${d.edition.price}` : '',
